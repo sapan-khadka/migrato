@@ -21,6 +21,7 @@ import {
   Workflow,
 } from 'lucide-react'
 import { RecordedComparison } from './components/RecordedComparison'
+import { BusinessClarificationEditor } from './components/BusinessClarificationEditor'
 import { api } from './lib/api'
 import type {
   DatabaseSchema,
@@ -192,6 +193,7 @@ function App() {
   const [selected, setSelected] = useState<{ side: DatabaseSide; name: string } | null>(null)
   const [selectedMapping, setSelectedMapping] = useState<string | null>(null)
   const [mappingMode, setMappingMode] = useState<MappingMode>('traditional')
+  const [clarificationOpen, setClarificationOpen] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -286,6 +288,11 @@ function App() {
                 )
               ) : <div className="error-banner">Mapping suggestions unavailable.</div>}
               <div className="mapping-scope-note"><ShieldCheck size={15} /> All displayed AI evidence is recorded, synthetic, and unapproved. This interface does not call an AI provider or execute migrations.</div>
+              <div className="clarification-entry">
+                <div><span className="micro-label">M3.3 · BUSINESS SEMANTICS</span><h3>Define migration business requirements</h3><p>Prepare your own eight business rules. Changes do not modify the recorded AI experiment.</p></div>
+                <button type="button" onClick={() => setClarificationOpen((open) => !open)} aria-expanded={clarificationOpen}>{clarificationOpen ? 'Hide editor' : 'Define business rules'} <ChevronDown size={15} /></button>
+              </div>
+              {clarificationOpen && <BusinessClarificationEditor />}
             </>}
           </>}
           <footer className="page-footer"><span>Demo data is synthetic. This workspace does not execute migrations.</span><span><ArrowDownRight size={13} /> Powered by the Migrato migration engine</span></footer>
