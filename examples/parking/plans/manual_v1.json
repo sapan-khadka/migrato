@@ -1,0 +1,363 @@
+{
+  "version": "1.0",
+  "planner": "manual",
+  "tables": [
+    {
+      "source_table": "tbl_prk_person",
+      "target_table": "account_holders",
+      "fields": [
+        {
+          "target_column": "account_id",
+          "operation": "stable_uuid",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "prs_no"
+            }
+          ],
+          "namespace": "legacy_parking.person"
+        },
+        {
+          "target_column": "legacy_person_id",
+          "operation": "copy",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "prs_no"
+            }
+          ]
+        },
+        {
+          "target_column": "first_name",
+          "operation": "split_name",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "nm_full"
+            }
+          ],
+          "part": "first"
+        },
+        {
+          "target_column": "last_name",
+          "operation": "split_name",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "nm_full"
+            }
+          ],
+          "part": "last"
+        },
+        {
+          "target_column": "email",
+          "operation": "copy",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "eml_addr"
+            }
+          ]
+        },
+        {
+          "target_column": "created_at",
+          "operation": "copy",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "created_on"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_table": "tbl_prk_veh",
+      "target_table": "registered_vehicles",
+      "fields": [
+        {
+          "target_column": "vehicle_id",
+          "operation": "stable_uuid",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "veh_no"
+            }
+          ],
+          "namespace": "legacy_parking.vehicle"
+        },
+        {
+          "target_column": "legacy_vehicle_id",
+          "operation": "copy",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "veh_no"
+            }
+          ]
+        },
+        {
+          "target_column": "account_id",
+          "operation": "stable_uuid",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "prs_ref"
+            }
+          ],
+          "namespace": "legacy_parking.person"
+        },
+        {
+          "target_column": "license_plate",
+          "operation": "normalize_plate",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "plate_txt"
+            }
+          ]
+        },
+        {
+          "target_column": "registration_state",
+          "operation": "copy",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "plate_state"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_table": "tbl_prk_vio",
+      "target_table": "citations",
+      "fields": [
+        {
+          "target_column": "citation_id",
+          "operation": "stable_uuid",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "vio_no"
+            }
+          ],
+          "namespace": "legacy_parking.citation"
+        },
+        {
+          "target_column": "legacy_violation_id",
+          "operation": "copy",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "vio_no"
+            }
+          ]
+        },
+        {
+          "target_column": "vehicle_id",
+          "operation": "stable_uuid",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "veh_ref"
+            }
+          ],
+          "namespace": "legacy_parking.vehicle"
+        },
+        {
+          "target_column": "issued_at",
+          "operation": "copy",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "issued_on"
+            }
+          ]
+        },
+        {
+          "target_column": "original_fine_cents",
+          "operation": "dollars_to_cents",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "ass_amt"
+            }
+          ]
+        },
+        {
+          "target_column": "adjustment_cents",
+          "operation": "dollars_to_cents",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "adj_amt"
+            }
+          ]
+        },
+        {
+          "target_column": "outstanding_balance_cents",
+          "operation": "outstanding_cents",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "ass_amt"
+            },
+            {
+              "kind": "column",
+              "column": "adj_amt"
+            },
+            {
+              "kind": "sum",
+              "table": "tbl_prk_pmt",
+              "value_column": "pmt_amt",
+              "foreign_key": "vio_ref",
+              "local_key": "vio_no"
+            }
+          ]
+        },
+        {
+          "target_column": "citation_status",
+          "operation": "enum_map",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "stat_cd"
+            }
+          ],
+          "mapping": {
+            "0": "open",
+            "1": "paid",
+            "2": "void"
+          }
+        }
+      ]
+    },
+    {
+      "source_table": "tbl_prk_pmt",
+      "target_table": "transactions",
+      "fields": [
+        {
+          "target_column": "transaction_id",
+          "operation": "stable_uuid",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "pmt_no"
+            }
+          ],
+          "namespace": "legacy_parking.payment"
+        },
+        {
+          "target_column": "legacy_payment_id",
+          "operation": "copy",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "pmt_no"
+            }
+          ]
+        },
+        {
+          "target_column": "citation_id",
+          "operation": "stable_uuid",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "vio_ref"
+            }
+          ],
+          "namespace": "legacy_parking.citation"
+        },
+        {
+          "target_column": "amount_cents",
+          "operation": "dollars_to_cents",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "pmt_amt"
+            }
+          ]
+        },
+        {
+          "target_column": "paid_at",
+          "operation": "copy",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "paid_on"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_table": "tbl_prk_permit",
+      "target_table": "parking_passes",
+      "fields": [
+        {
+          "target_column": "pass_id",
+          "operation": "stable_uuid",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "permit_no"
+            }
+          ],
+          "namespace": "legacy_parking.permit"
+        },
+        {
+          "target_column": "legacy_permit_id",
+          "operation": "copy",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "permit_no"
+            }
+          ]
+        },
+        {
+          "target_column": "vehicle_id",
+          "operation": "stable_uuid",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "veh_ref"
+            }
+          ],
+          "namespace": "legacy_parking.vehicle"
+        },
+        {
+          "target_column": "pass_type",
+          "operation": "copy",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "permit_kind"
+            }
+          ]
+        },
+        {
+          "target_column": "valid_from",
+          "operation": "copy",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "starts_on"
+            }
+          ]
+        },
+        {
+          "target_column": "expires_at",
+          "operation": "copy",
+          "inputs": [
+            {
+              "kind": "column",
+              "column": "exp_dt"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
