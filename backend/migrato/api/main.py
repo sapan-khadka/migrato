@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from backend.migrato.api.clarifications import router as clarifications_router
+from backend.migrato.api.live_ai import router as live_ai_router
 from backend.migrato.api.planning import router as planning_router
 from backend.migrato.api.recorded_ai import router as recorded_ai_router
 from backend.migrato.api.schemas import router as schemas_router
@@ -37,3 +38,5 @@ app.include_router(planning_router)
 app.include_router(recorded_ai_router)
 
 app.include_router(clarifications_router)
+
+app.include_router(live_ai_router)
