@@ -23,6 +23,7 @@ import {
 import { RecordedComparison } from './components/RecordedComparison'
 import { BusinessClarificationEditor } from './components/BusinessClarificationEditor'
 import { LivePlanningWorkspace } from './components/LivePlanningWorkspace'
+import { ValidationWorkspace } from './components/ValidationWorkspace'
 import { api } from './lib/api'
 import type {
   DatabaseSchema,
@@ -33,7 +34,7 @@ import type {
 } from './lib/api'
 import './App.css'
 
-type WorkspaceView = 'discover' | 'map'
+type WorkspaceView = 'discover' | 'map' | 'validate'
 type MappingMode = 'traditional' | 'ai' | 'compare' | 'live'
 type DatabaseSide = 'source' | 'target'
 
@@ -239,7 +240,7 @@ function App() {
         <nav aria-label="Migration stages" className="sidebar-nav">
           <button className={view === 'discover' ? 'nav-active' : ''} onClick={() => setView('discover')} type="button"><Database size={17} /> Discover <span className="nav-index">01</span></button>
           <button className={view === 'map' ? 'nav-active' : ''} onClick={() => setView('map')} type="button"><Workflow size={17} /> Map <span className="nav-index">02</span></button>
-          <button disabled type="button"><ShieldCheck size={17} /> Validate <LockKeyhole size={13} /></button>
+          <button className={view === 'validate' ? 'nav-active' : ''} onClick={() => setView('validate')} type="button" aria-label="Validate"><ShieldCheck size={17} /> Validate <span className="nav-index">03</span></button>
           <button disabled type="button"><ArrowLeftRight size={17} /> Migrate <LockKeyhole size={13} /></button>
           <button disabled type="button"><CheckCircle2 size={17} /> Verify <LockKeyhole size={13} /></button>
         </nav>
@@ -247,18 +248,18 @@ function App() {
       </aside>
 
       <main className="main-area">
-        <header className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={14} /> Parking migration <ChevronRight size={14} /> <strong>{view === 'discover' ? 'Discover' : 'Map'}</strong></div><span className="topbar-mode"><ShieldCheck size={15} /> Safe preview mode</span></header>
+        <header className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={14} /> Parking migration <ChevronRight size={14} /> <strong>{view === 'discover' ? 'Discover' : view === 'map' ? 'Map' : 'Validate'}</strong></div><span className="topbar-mode"><ShieldCheck size={15} /> Safe preview mode</span></header>
         <div className="content">
           <div className="intro">
-            <div><div className="eyebrow"><span className="eyebrow-line" /> MIGRATION WORKSPACE / {view === 'discover' ? '01 DISCOVER' : '02 MAP'}</div><h1>{view === 'discover' ? 'Understand your data.' : 'Review the mappings.'}</h1><p>{view === 'discover' ? 'Explore live schema structures before planning the migration.' : 'Review conventional rankings, recorded experiments, or optional live AI proposals.'}</p></div>
-            <button className="outline-button" type="button" onClick={reload} disabled={loading}><RefreshCcw size={16} className={loading ? 'spin' : ''} /> Refresh data</button>
+            <div><div className="eyebrow"><span className="eyebrow-line" /> MIGRATION WORKSPACE / {view === 'discover' ? '01 DISCOVER' : view === 'map' ? '02 MAP' : '03 VALIDATE'}</div><h1>{view === 'discover' ? 'Understand your data.' : view === 'map' ? 'Review the mappings.' : 'Validate your candidate.'}</h1><p>{view === 'discover' ? 'Explore live schema structures before planning the migration.' : view === 'map' ? 'Review conventional rankings, recorded experiments, or optional live AI proposals.' : 'Resolve mappings, confirm business meaning, and compile an unapproved candidate.'}</p></div>
+            {view !== 'validate' && <button className="outline-button" type="button" onClick={reload} disabled={loading}><RefreshCcw size={16} className={loading ? 'spin' : ''} /> Refresh data</button>}
           </div>
 
           {error && <div className="error-banner" role="alert"><AlertCircle size={18} /><span>{error}. Confirm FastAPI is available on port 8000.</span><button type="button" onClick={reload}>Retry</button></div>}
-          {loading && <div className="loading-state" role="status"><LoaderCircle className="spin" size={26} /><p>Connecting to your migration workspace…</p></div>}
+          {loading && view !== 'validate' && <div className="loading-state" role="status"><LoaderCircle className="spin" size={26} /><p>Connecting to your migration workspace…</p></div>}
           {!loading && !data && !error && <div className="loading-state">No schema data returned.</div>}
 
-          {data && !loading && <>
+          {data && !loading && view !== 'validate' && <>
             <div className="overview-stats">
               <div className="stat"><span>Source records</span><strong>{numberFormatter.format(recordCount('source'))}</strong><small>LegacyPark · MySQL</small></div>
               <div className="stat"><span>Destination records</span><strong>{numberFormatter.format(recordCount('target'))}</strong><small>ParkFlow · PostgreSQL</small></div>
@@ -299,6 +300,7 @@ function App() {
               </>}
             </>}
           </>}
+          {view === 'validate' && <ValidationWorkspace schema={data?.source ?? null} />}
           <div hidden={view !== 'map' || mappingMode !== 'live' || !data || loading}>
             <LivePlanningWorkspace active={view === 'map' && mappingMode === 'live' && !!data && !loading} />
           </div>
