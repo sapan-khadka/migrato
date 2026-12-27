@@ -67,6 +67,12 @@ def evaluate(report, reference):
 
     total = len(expected)
     covered = total - counts["missing"]
+    review_ready = sum(
+        item["status"] == "correct"
+        and item["actual"] is not None
+        and item["actual"]["needs_review"] is False
+        for item in results
+    )
 
     return {
         "model": report["model"],
@@ -78,6 +84,8 @@ def evaluate(report, reference):
         "counts": counts,
         "coverage_percent": round(covered / total * 100, 2),
         "mapping_accuracy_percent": round(counts["correct"] / total * 100, 2),
+        "review_ready_count": review_ready,
+        "review_ready_accuracy_percent": round(review_ready / total * 100, 2),
         "elapsed_seconds": report["elapsed_seconds"],
         "usage": report["usage"],
         "field_results": results,
