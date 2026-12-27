@@ -144,3 +144,129 @@ def test_missing_source_profiles_are_rejected():
         )
 
     assert captured == {}
+
+
+def financial_inputs():
+    source, target = schemas()
+
+    source["tables"][0]["name"] = "tbl_prk_vio"
+
+    profile = {
+        "scenario": "synthetic_parking",
+        "grouped_by": "tbl_prk_vio.stat_cd",
+        "groups": [
+            {
+                "status_code": 1,
+                "citation_count": 5,
+                "assessed_total": "250.00",
+                "adjustment_total": "25.00",
+                "payment_total": "225.00",
+                "citations_without_payments": 0,
+                "citations_with_multiple_payments": 1,
+                "fully_adjusted_citations": 0,
+            }
+        ],
+    }
+
+    return source, target, profile
+
+
+def test_financial_mode_sends_validated_aggregates():
+    source, target, profile = financial_inputs()
+
+    profile["business_rules"] = "DO_NOT_SEND"
+    profile["status_meanings"] = "DO_NOT_SEND"
+    profile["groups"][0]["extra"] = "DO_NOT_SEND"
+
+    captured = {}
+
+    result = propose_migration(
+        recording_client(captured),
+        "test-model",
+        source,
+        target,
+        evidence_mode="financial",
+        financial_profile=profile,
+    )
+
+    payload = extract_payload(captured)
+    financial = payload["financial_relationships"]
+
+    assert result["evidence_mode"] == "financial"
+    assert financial["groups"][0]["payment_total"] == "225.00"
+    assert financial["status_meanings"] == "unconfirmed"
+    assert financial["currency_unit"] == "unconfirmed"
+    assert "DO_NOT_SEND" not in captured["input"]
+    assert "row_count" not in payload["target"]["tables"][0]
+    assert captured["store"] is False
+    assert result["approved"] is False
+
+
+def test_financial_mode_requires_profile():
+    source, target = schemas()
+    captured = {}
+
+    with pytest.raises(ValueError, match="required"):
+        propose_migration(
+            recording_client(captured),
+            "test-model",
+            source,
+            target,
+            evidence_mode="financial",
+        )
+
+    assert captured == {}
+
+
+def test_financial_profile_count_mismatch():
+    source, target, profile = financial_inputs()
+    profile["groups"][0]["citation_count"] = 4
+
+    captured = {}
+
+    with pytest.raises(ValueError, match="row count mismatch"):
+        propose_migration(
+            recording_client(captured),
+            "test-model",
+            source,
+            target,
+            evidence_mode="financial",
+            financial_profile=profile,
+        )
+
+    assert captured == {}
+
+
+def test_financial_profile_rejected_in_schema_mode():
+    source, target, profile = financial_inputs()
+    captured = {}
+
+    with pytest.raises(ValueError, match="requires financial mode"):
+        propose_migration(
+            recording_client(captured),
+            "test-model",
+            source,
+            target,
+            financial_profile=profile,
+        )
+
+    assert captured == {}
+
+
+def test_financial_mode_requires_citation_table():
+    source, target, profile = financial_inputs()
+    source["tables"][0]["name"] = "unrelated_table"
+
+    captured = {}
+
+    with pytest.raises(ValueError, match="source table is missing"):
+        propose_migration(
+            recording_client(captured),
+            "test-model",
+            source,
+            target,
+            evidence_mode="financial",
+            financial_profile=profile,
+        )
+
+    assert captured == {}

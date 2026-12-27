@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.migrato.ai.aggregate_evidence import clean_financial_profile
 from backend.migrato.ai.coverage import check_mapping_coverage
 from backend.migrato.ai.evidence import build_evidence
 from backend.migrato.plan import (
@@ -136,16 +137,48 @@ def propose_migration(
     target_schema,
     *,
     evidence_mode="schema",
+    financial_profile=None,
 ):
     """Generate a review-only AI proposal; never execute migration."""
+
+    if financial_profile is not None and evidence_mode != "financial":
+        raise ValueError("Financial profile requires financial mode.")
 
     if evidence_mode == "schema":
         evidence = prepare_evidence(source_schema, target_schema)
     elif evidence_mode == "profiled":
         evidence = build_evidence(source_schema, target_schema)
+    elif evidence_mode == "financial":
+        if financial_profile is None:
+            raise ValueError("Financial profile is required.")
+
+        evidence = build_evidence(source_schema, target_schema)
+        evidence["financial_relationships"] = clean_financial_profile(financial_profile)
+
+        citation_tables = [
+            table
+            for table in evidence["source"]["tables"]
+            if table["name"] == "tbl_prk_vio"
+        ]
+
+        if len(citation_tables) != 1:
+            raise ValueError("Financial profile source table is missing.")
+
+        grouped_count = sum(
+            group["citation_count"]
+            for group in evidence["financial_relationships"]["groups"]
+        )
+
+        if grouped_count != citation_tables[0]["row_count"]:
+            raise ValueError("Financial profile row count mismatch.")
+
     else:
         raise ValueError("Unsupported AI evidence mode.")
+
     payload = json.dumps(evidence, sort_keys=True)
+
+    if len(payload.encode("utf-8")) > MAX_EVIDENCE_BYTES:
+        raise ValueError("Combined AI evidence exceeds safety limit.")
 
     started = perf_counter()
 
