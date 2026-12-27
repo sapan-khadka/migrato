@@ -1,0 +1,1032 @@
+{
+  "scenario": "parking_clean_v1",
+  "stage": "revised",
+  "mode": "recorded_experiment",
+  "synthetic": true,
+  "model": "gpt-5.4-mini-2026-03-17",
+  "status": "review_required",
+  "approved": false,
+  "migration_execution_authorized": false,
+  "live_api_requests": 0,
+  "destination_writes": 0,
+  "provenance": {
+    "original_artifact": "ai_revised_draft_v1.json",
+    "original_sha256": "518cb1534deec8e00345eb422c4c07827782df7656042247c5f760146ffdbbcf",
+    "evidence_sha256": "0b37ccad76c3229273d88b65ef99cff8834dd93308b2e4be4750b622040cc501",
+    "clarification_sha256": "8e629bad770b0262b6c429c135b3865bfb785b38b1a36111707821dfa31828dd"
+  },
+  "recorded_usage": {
+    "input_tokens": 8228,
+    "output_tokens": 3259,
+    "total_tokens": 11487
+  },
+  "recorded_elapsed_seconds": 11.649,
+  "proposal": {
+    "suggestions": [
+      {
+        "source_table": "tbl_prk_person",
+        "target_table": "account_holders",
+        "target_column": "account_id",
+        "operation": "stable_uuid",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "prs_no",
+            "table": "tbl_prk_person",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": "legacy_parking.person",
+        "enum_entries": null,
+        "explanation": "Generate a deterministic UUID from the legacy person identifier using the approved person namespace.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_person",
+        "target_table": "account_holders",
+        "target_column": "legacy_person_id",
+        "operation": "copy",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "prs_no",
+            "table": "tbl_prk_person",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Preserve the legacy person identifier as the unique legacy_person_id.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_person",
+        "target_table": "account_holders",
+        "target_column": "first_name",
+        "operation": "split_name",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "nm_full",
+            "table": "tbl_prk_person",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": "first",
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Split the two-part full name into the first name. The approved requirement states names have exactly two whitespace-separated components.",
+        "needs_review": false,
+        "confidence": 0.98
+      },
+      {
+        "source_table": "tbl_prk_person",
+        "target_table": "account_holders",
+        "target_column": "last_name",
+        "operation": "split_name",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "nm_full",
+            "table": "tbl_prk_person",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": "last",
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Split the two-part full name into the last name. The approved requirement states names have exactly two whitespace-separated components.",
+        "needs_review": false,
+        "confidence": 0.98
+      },
+      {
+        "source_table": "tbl_prk_person",
+        "target_table": "account_holders",
+        "target_column": "email",
+        "operation": "copy",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "eml_addr",
+            "table": "tbl_prk_person",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Copy the legacy email address into email.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_person",
+        "target_table": "account_holders",
+        "target_column": "created_at",
+        "operation": "copy",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "created_on",
+            "table": "tbl_prk_person",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Copy the UTC timestamp without timezone shifting as required.",
+        "needs_review": false,
+        "confidence": 0.97
+      },
+      {
+        "source_table": "tbl_prk_vio",
+        "target_table": "citations",
+        "target_column": "citation_id",
+        "operation": "stable_uuid",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "vio_no",
+            "table": "tbl_prk_vio",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": "legacy_parking.citation",
+        "enum_entries": null,
+        "explanation": "Generate a deterministic UUID from the legacy violation identifier using the approved citation namespace.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_vio",
+        "target_table": "citations",
+        "target_column": "legacy_violation_id",
+        "operation": "copy",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "vio_no",
+            "table": "tbl_prk_vio",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Preserve the legacy violation identifier as the unique legacy_violation_id.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_vio",
+        "target_table": "citations",
+        "target_column": "vehicle_id",
+        "operation": "stable_uuid",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "veh_ref",
+            "table": "tbl_prk_vio",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": "legacy_parking.vehicle",
+        "enum_entries": null,
+        "explanation": "Derive the vehicle foreign key UUID from the referenced legacy vehicle identifier using the approved vehicle namespace.",
+        "needs_review": false,
+        "confidence": 0.98
+      },
+      {
+        "source_table": "tbl_prk_vio",
+        "target_table": "citations",
+        "target_column": "issued_at",
+        "operation": "copy",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "issued_on",
+            "table": "tbl_prk_vio",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Copy the UTC issue timestamp without timezone shifting.",
+        "needs_review": false,
+        "confidence": 0.97
+      },
+      {
+        "source_table": "tbl_prk_vio",
+        "target_table": "citations",
+        "target_column": "original_fine_cents",
+        "operation": "dollars_to_cents",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "ass_amt",
+            "table": "tbl_prk_vio",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Convert assessed US dollars to integer cents using exact decimal arithmetic.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_vio",
+        "target_table": "citations",
+        "target_column": "adjustment_cents",
+        "operation": "dollars_to_cents",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "adj_amt",
+            "table": "tbl_prk_vio",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Convert adjustment US dollars to integer cents using exact decimal arithmetic.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_vio",
+        "target_table": "citations",
+        "target_column": "outstanding_balance_cents",
+        "operation": "outstanding_cents",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "ass_amt",
+            "table": "tbl_prk_vio",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          },
+          {
+            "kind": "column",
+            "column": "adj_amt",
+            "table": "tbl_prk_vio",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          },
+          {
+            "kind": "sum",
+            "column": null,
+            "table": "tbl_prk_pmt",
+            "value_column": "pmt_amt",
+            "foreign_key": "vio_ref",
+            "local_key": "vio_no"
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Compute assessed amount minus adjustment amount minus the sum of associated payments, with missing payments treated as zero.",
+        "needs_review": false,
+        "confidence": 0.96
+      },
+      {
+        "source_table": "tbl_prk_vio",
+        "target_table": "citations",
+        "target_column": "citation_status",
+        "operation": "enum_map",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "stat_cd",
+            "table": "tbl_prk_vio",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": [
+          {
+            "source_value": "0",
+            "target_value": "open"
+          },
+          {
+            "source_value": "1",
+            "target_value": "paid"
+          },
+          {
+            "source_value": "2",
+            "target_value": "void"
+          }
+        ],
+        "explanation": "Map the confirmed legacy citation status codes to the approved citation_status vocabulary.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_permit",
+        "target_table": "parking_passes",
+        "target_column": "pass_id",
+        "operation": "stable_uuid",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "permit_no",
+            "table": "tbl_prk_permit",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": "legacy_parking.permit",
+        "enum_entries": null,
+        "explanation": "Generate a deterministic UUID from the legacy permit identifier using the approved permit namespace.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_permit",
+        "target_table": "parking_passes",
+        "target_column": "legacy_permit_id",
+        "operation": "copy",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "permit_no",
+            "table": "tbl_prk_permit",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Preserve the legacy permit identifier as the unique legacy_permit_id.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_permit",
+        "target_table": "parking_passes",
+        "target_column": "vehicle_id",
+        "operation": "stable_uuid",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "veh_ref",
+            "table": "tbl_prk_permit",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": "legacy_parking.vehicle",
+        "enum_entries": null,
+        "explanation": "Derive the vehicle foreign key UUID from the referenced legacy vehicle identifier using the approved vehicle namespace.",
+        "needs_review": false,
+        "confidence": 0.98
+      },
+      {
+        "source_table": "tbl_prk_permit",
+        "target_table": "parking_passes",
+        "target_column": "pass_type",
+        "operation": "copy",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "permit_kind",
+            "table": "tbl_prk_permit",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Preserve permit type values without translation per the approved requirement.",
+        "needs_review": false,
+        "confidence": 0.98
+      },
+      {
+        "source_table": "tbl_prk_permit",
+        "target_table": "parking_passes",
+        "target_column": "valid_from",
+        "operation": "copy",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "starts_on",
+            "table": "tbl_prk_permit",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Copy the permit start date directly into valid_from.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_permit",
+        "target_table": "parking_passes",
+        "target_column": "expires_at",
+        "operation": "copy",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "exp_dt",
+            "table": "tbl_prk_permit",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Copy the permit expiration date directly into expires_at.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_veh",
+        "target_table": "registered_vehicles",
+        "target_column": "vehicle_id",
+        "operation": "stable_uuid",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "veh_no",
+            "table": "tbl_prk_veh",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": "legacy_parking.vehicle",
+        "enum_entries": null,
+        "explanation": "Generate a deterministic UUID from the legacy vehicle identifier using the approved vehicle namespace.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_veh",
+        "target_table": "registered_vehicles",
+        "target_column": "legacy_vehicle_id",
+        "operation": "copy",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "veh_no",
+            "table": "tbl_prk_veh",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Preserve the legacy vehicle identifier as the unique legacy_vehicle_id.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_veh",
+        "target_table": "registered_vehicles",
+        "target_column": "account_id",
+        "operation": "stable_uuid",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "prs_ref",
+            "table": "tbl_prk_veh",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": "legacy_parking.person",
+        "enum_entries": null,
+        "explanation": "Derive the account foreign key UUID from the referenced legacy person identifier using the approved person namespace.",
+        "needs_review": false,
+        "confidence": 0.98
+      },
+      {
+        "source_table": "tbl_prk_veh",
+        "target_table": "registered_vehicles",
+        "target_column": "license_plate",
+        "operation": "normalize_plate",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "plate_txt",
+            "table": "tbl_prk_veh",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Trim surrounding whitespace and uppercase the plate text per the approved normalization rule.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_veh",
+        "target_table": "registered_vehicles",
+        "target_column": "registration_state",
+        "operation": "copy",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "plate_state",
+            "table": "tbl_prk_veh",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Copy the registration state code directly.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_pmt",
+        "target_table": "transactions",
+        "target_column": "transaction_id",
+        "operation": "stable_uuid",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "pmt_no",
+            "table": "tbl_prk_pmt",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": "legacy_parking.payment",
+        "enum_entries": null,
+        "explanation": "Generate a deterministic UUID from the legacy payment identifier using the approved payment namespace.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_pmt",
+        "target_table": "transactions",
+        "target_column": "legacy_payment_id",
+        "operation": "copy",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "pmt_no",
+            "table": "tbl_prk_pmt",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Preserve the legacy payment identifier as the unique legacy_payment_id.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_pmt",
+        "target_table": "transactions",
+        "target_column": "citation_id",
+        "operation": "stable_uuid",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "vio_ref",
+            "table": "tbl_prk_pmt",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": "legacy_parking.citation",
+        "enum_entries": null,
+        "explanation": "Derive the citation foreign key UUID from the referenced legacy violation identifier using the approved citation namespace.",
+        "needs_review": false,
+        "confidence": 0.98
+      },
+      {
+        "source_table": "tbl_prk_pmt",
+        "target_table": "transactions",
+        "target_column": "amount_cents",
+        "operation": "dollars_to_cents",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "pmt_amt",
+            "table": "tbl_prk_pmt",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Convert payment US dollars to integer cents using exact decimal arithmetic.",
+        "needs_review": false,
+        "confidence": 0.99
+      },
+      {
+        "source_table": "tbl_prk_pmt",
+        "target_table": "transactions",
+        "target_column": "paid_at",
+        "operation": "copy",
+        "inputs": [
+          {
+            "kind": "column",
+            "column": "paid_on",
+            "table": "tbl_prk_pmt",
+            "value_column": null,
+            "foreign_key": null,
+            "local_key": null
+          }
+        ],
+        "part": null,
+        "namespace": null,
+        "enum_entries": null,
+        "explanation": "Copy the UTC payment timestamp without timezone shifting.",
+        "needs_review": false,
+        "confidence": 0.97
+      }
+    ],
+    "questions": [],
+    "assumptions": []
+  },
+  "evaluation": {
+    "expected_fields": 30,
+    "covered_fields": 30,
+    "operation_correct_fields": 30,
+    "input_correct_fields": 30,
+    "parameter_correct_fields": 30,
+    "fully_correct_fields": 30,
+    "fully_correct_percent": 100.0,
+    "fully_correct_without_review": 30,
+    "unexpected_fields": [],
+    "field_results": [
+      {
+        "target_table": "account_holders",
+        "target_column": "account_id",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "account_holders",
+        "target_column": "legacy_person_id",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "account_holders",
+        "target_column": "first_name",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "account_holders",
+        "target_column": "last_name",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "account_holders",
+        "target_column": "email",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "account_holders",
+        "target_column": "created_at",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "registered_vehicles",
+        "target_column": "vehicle_id",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "registered_vehicles",
+        "target_column": "legacy_vehicle_id",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "registered_vehicles",
+        "target_column": "account_id",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "registered_vehicles",
+        "target_column": "license_plate",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "registered_vehicles",
+        "target_column": "registration_state",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "citations",
+        "target_column": "citation_id",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "citations",
+        "target_column": "legacy_violation_id",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "citations",
+        "target_column": "vehicle_id",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "citations",
+        "target_column": "issued_at",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "citations",
+        "target_column": "original_fine_cents",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "citations",
+        "target_column": "adjustment_cents",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "citations",
+        "target_column": "outstanding_balance_cents",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "citations",
+        "target_column": "citation_status",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "transactions",
+        "target_column": "transaction_id",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "transactions",
+        "target_column": "legacy_payment_id",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "transactions",
+        "target_column": "citation_id",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "transactions",
+        "target_column": "amount_cents",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "transactions",
+        "target_column": "paid_at",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "parking_passes",
+        "target_column": "pass_id",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "parking_passes",
+        "target_column": "legacy_permit_id",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "parking_passes",
+        "target_column": "vehicle_id",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "parking_passes",
+        "target_column": "pass_type",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "parking_passes",
+        "target_column": "valid_from",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      },
+      {
+        "target_table": "parking_passes",
+        "target_column": "expires_at",
+        "covered": true,
+        "operation_correct": true,
+        "inputs_correct": true,
+        "parameters_correct": true,
+        "fully_correct": true,
+        "needs_review": false
+      }
+    ]
+  }
+}
