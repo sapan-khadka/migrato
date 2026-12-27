@@ -1,0 +1,27 @@
+{
+  "dataset": "parking_clean_v1",
+  "seed": 42,
+  "scale": 1,
+  "synthetic": true,
+  "source_record_counts": {
+    "tbl_prk_person": 1000,
+    "tbl_prk_veh": 1500,
+    "tbl_prk_vio": 3500,
+    "tbl_prk_pmt": 2500,
+    "tbl_prk_permit": 1500
+  },
+  "total_records": 10000,
+  "citation_status_counts": {
+    "open": 1700,
+    "paid": 1500,
+    "void": 300
+  },
+  "financial_totals_cents": {
+    "assessed": 25701000,
+    "adjustments": 3427500,
+    "payments": 12086987,
+    "outstanding": 10186513
+  },
+  "invalid_citations": 0,
+  "initial_target_record_count": 0
+}
