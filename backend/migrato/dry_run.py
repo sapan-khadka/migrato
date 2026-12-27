@@ -158,26 +158,14 @@ def validate_rows(rows, target_schema):
     return errors
 
 
-def dry_run(plan, source_engine, target_engine):
-    started = perf_counter()
-
-    # Revalidate the plan instead of trusting mutable model objects.
-    plan = MigrationPlan.model_validate_json(plan.model_dump_json())
-
-    source_schema = discover_database(source_engine, profile=False)
-
-    target_schema = discover_database(target_engine, profile=False)
-
-    errors = validate_against_schemas(plan, source_schema, target_schema)
-
-    if errors:
-        raise DryRunError("; ".join(errors))
-
+def read_source_rows(source_engine, source_schema):
+    """Read bounded source rows in a consistent snapshot, without writes."""
     source_rows = {}
     total = 0
 
     with source_engine.connect() as conn:
         if source_engine.dialect.name == "mysql":
+            conn.exec_driver_sql("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
             conn.exec_driver_sql(
                 "START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY"
             )
@@ -206,6 +194,25 @@ def dry_run(plan, source_engine, target_engine):
 
         finally:
             conn.rollback()
+    return source_rows, total
+
+
+def dry_run(plan, source_engine, target_engine):
+    started = perf_counter()
+
+    # Revalidate the plan instead of trusting mutable model objects.
+    plan = MigrationPlan.model_validate_json(plan.model_dump_json())
+
+    source_schema = discover_database(source_engine, profile=False)
+
+    target_schema = discover_database(target_engine, profile=False)
+
+    errors = validate_against_schemas(plan, source_schema, target_schema)
+
+    if errors:
+        raise DryRunError("; ".join(errors))
+
+    source_rows, total = read_source_rows(source_engine, source_schema)
 
     transformed = transform_rows(plan, source_rows)
 
