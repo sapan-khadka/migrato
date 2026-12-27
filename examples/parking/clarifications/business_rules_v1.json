@@ -1,0 +1,67 @@
+{
+  "version": "1.0",
+  "scenario": "parking_clean_v1",
+  "evidence_type": "human_business_clarifications",
+  "status": "approved",
+  "rules": [
+    {
+      "id": "BR-001",
+      "category": "identity",
+      "requirement": "Preserve legacy identifiers. Generate deterministic UUIDs using entity-specific namespaces. Foreign-key UUIDs must use the same namespace as the referenced entity.",
+      "namespaces": {
+        "person": "legacy_parking.person",
+        "vehicle": "legacy_parking.vehicle",
+        "citation": "legacy_parking.citation",
+        "payment": "legacy_parking.payment",
+        "permit": "legacy_parking.permit"
+      }
+    },
+    {
+      "id": "BR-002",
+      "category": "citation_status",
+      "requirement": "Translate legacy citation status codes using the confirmed vocabulary.",
+      "values": {
+        "0": "open",
+        "1": "paid",
+        "2": "void"
+      }
+    },
+    {
+      "id": "BR-003",
+      "category": "permit_types",
+      "requirement": "Preserve permit type values without translation."
+    },
+    {
+      "id": "BR-004",
+      "category": "person_names",
+      "requirement": "For this clean synthetic dataset, names contain exactly two whitespace-separated components. The first is the first name and the second is the last name. Reject unsupported name structures."
+    },
+    {
+      "id": "BR-005",
+      "category": "currency",
+      "requirement": "Source monetary values represent US dollars. Destination monetary values represent integer cents. Use exact decimal arithmetic without rounding or floating-point conversion."
+    },
+    {
+      "id": "BR-006",
+      "category": "financial_balance",
+      "requirement": "Outstanding balance equals assessed amount minus adjustment amount minus the sum of all associated payments. Missing payment records imply zero payments. Reject invalid financial values and overpayments."
+    },
+    {
+      "id": "BR-007",
+      "category": "timestamps",
+      "requirement": "Source timestamps represent UTC. Preserve timestamp values without timezone shifting. Preserve permit dates."
+    },
+    {
+      "id": "BR-008",
+      "category": "license_plates",
+      "requirement": "Trim surrounding whitespace and convert plate letters to uppercase. Reject normalization collisions rather than silently merging vehicles."
+    }
+  ],
+  "approval": {
+    "approved_by": "project_owner",
+    "approved_at_utc": "2026-12-27T17:28:15.728677+00:00",
+    "scope": "business_clarifications_only",
+    "migration_execution_authorized": false
+  },
+  "approval_sha256": "8e629bad770b0262b6c429c135b3865bfb785b38b1a36111707821dfa31828dd"
+}
