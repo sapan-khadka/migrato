@@ -1,0 +1,25 @@
+"""Migrato interactive migration API."""
+
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI(
+    title="Migrato API",
+    description="AI-assisted, independently verified data migration.",
+    version="0.1.0",
+)
+
+
+class HealthResponse(BaseModel):
+    status: str
+    service: str
+    version: str
+
+
+@app.get("/api/health", response_model=HealthResponse)
+def health() -> HealthResponse:
+    return HealthResponse(
+        status="healthy",
+        service="migrato",
+        version=app.version,
+    )
