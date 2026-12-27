@@ -1,0 +1,271 @@
+{
+  "tables": [
+    {
+      "name": "account_holders",
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "UUID",
+          "nullable": false
+        },
+        {
+          "name": "legacy_person_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "first_name",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "last_name",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "account_id"
+      ],
+      "foreign_keys": [],
+      "unique_constraints": [
+        [
+          "email"
+        ],
+        [
+          "legacy_person_id"
+        ]
+      ]
+    },
+    {
+      "name": "citations",
+      "columns": [
+        {
+          "name": "citation_id",
+          "type": "UUID",
+          "nullable": false
+        },
+        {
+          "name": "legacy_violation_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "vehicle_id",
+          "type": "UUID",
+          "nullable": false
+        },
+        {
+          "name": "issued_at",
+          "type": "TIMESTAMP",
+          "nullable": false
+        },
+        {
+          "name": "original_fine_cents",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "adjustment_cents",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "outstanding_balance_cents",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "citation_status",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "citation_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "vehicle_id"
+          ],
+          "referred_table": "registered_vehicles",
+          "referred_columns": [
+            "vehicle_id"
+          ]
+        }
+      ],
+      "unique_constraints": [
+        [
+          "legacy_violation_id"
+        ]
+      ]
+    },
+    {
+      "name": "parking_passes",
+      "columns": [
+        {
+          "name": "pass_id",
+          "type": "UUID",
+          "nullable": false
+        },
+        {
+          "name": "legacy_permit_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "vehicle_id",
+          "type": "UUID",
+          "nullable": false
+        },
+        {
+          "name": "pass_type",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "valid_from",
+          "type": "DATE",
+          "nullable": false
+        },
+        {
+          "name": "expires_at",
+          "type": "DATE",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "pass_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "vehicle_id"
+          ],
+          "referred_table": "registered_vehicles",
+          "referred_columns": [
+            "vehicle_id"
+          ]
+        }
+      ],
+      "unique_constraints": [
+        [
+          "legacy_permit_id"
+        ]
+      ]
+    },
+    {
+      "name": "registered_vehicles",
+      "columns": [
+        {
+          "name": "vehicle_id",
+          "type": "UUID",
+          "nullable": false
+        },
+        {
+          "name": "legacy_vehicle_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "account_id",
+          "type": "UUID",
+          "nullable": false
+        },
+        {
+          "name": "license_plate",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "registration_state",
+          "type": "CHAR(2)",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "vehicle_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "account_id"
+          ],
+          "referred_table": "account_holders",
+          "referred_columns": [
+            "account_id"
+          ]
+        }
+      ],
+      "unique_constraints": [
+        [
+          "legacy_vehicle_id"
+        ],
+        [
+          "registration_state",
+          "license_plate"
+        ]
+      ]
+    },
+    {
+      "name": "transactions",
+      "columns": [
+        {
+          "name": "transaction_id",
+          "type": "UUID",
+          "nullable": false
+        },
+        {
+          "name": "legacy_payment_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "citation_id",
+          "type": "UUID",
+          "nullable": false
+        },
+        {
+          "name": "amount_cents",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "paid_at",
+          "type": "TIMESTAMP",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "transaction_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "citation_id"
+          ],
+          "referred_table": "citations",
+          "referred_columns": [
+            "citation_id"
+          ]
+        }
+      ],
+      "unique_constraints": [
+        [
+          "legacy_payment_id"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,695 @@
+{
+  "suggestions": [
+    {
+      "source_table": "tbl_prk_person",
+      "target_table": "account_holders",
+      "target_column": "account_id",
+      "operation": "stable_uuid",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "prs_no",
+          "table": "tbl_prk_person",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": "legacy_parking.person",
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_person",
+      "target_table": "account_holders",
+      "target_column": "legacy_person_id",
+      "operation": "copy",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "prs_no",
+          "table": "tbl_prk_person",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_person",
+      "target_table": "account_holders",
+      "target_column": "first_name",
+      "operation": "split_name",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "nm_full",
+          "table": "tbl_prk_person",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": "first",
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_person",
+      "target_table": "account_holders",
+      "target_column": "last_name",
+      "operation": "split_name",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "nm_full",
+          "table": "tbl_prk_person",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": "last",
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_person",
+      "target_table": "account_holders",
+      "target_column": "email",
+      "operation": "copy",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "eml_addr",
+          "table": "tbl_prk_person",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_person",
+      "target_table": "account_holders",
+      "target_column": "created_at",
+      "operation": "copy",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "created_on",
+          "table": "tbl_prk_person",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_vio",
+      "target_table": "citations",
+      "target_column": "citation_id",
+      "operation": "stable_uuid",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "vio_no",
+          "table": "tbl_prk_vio",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": "legacy_parking.citation",
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_vio",
+      "target_table": "citations",
+      "target_column": "legacy_violation_id",
+      "operation": "copy",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "vio_no",
+          "table": "tbl_prk_vio",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_vio",
+      "target_table": "citations",
+      "target_column": "vehicle_id",
+      "operation": "stable_uuid",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "veh_ref",
+          "table": "tbl_prk_vio",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": "legacy_parking.vehicle",
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_vio",
+      "target_table": "citations",
+      "target_column": "issued_at",
+      "operation": "copy",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "issued_on",
+          "table": "tbl_prk_vio",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_vio",
+      "target_table": "citations",
+      "target_column": "original_fine_cents",
+      "operation": "dollars_to_cents",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "ass_amt",
+          "table": "tbl_prk_vio",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_vio",
+      "target_table": "citations",
+      "target_column": "adjustment_cents",
+      "operation": "dollars_to_cents",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "adj_amt",
+          "table": "tbl_prk_vio",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_vio",
+      "target_table": "citations",
+      "target_column": "outstanding_balance_cents",
+      "operation": "outstanding_cents",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "ass_amt",
+          "table": "tbl_prk_vio",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        },
+        {
+          "kind": "column",
+          "column": "adj_amt",
+          "table": "tbl_prk_vio",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        },
+        {
+          "kind": "sum",
+          "column": null,
+          "table": "tbl_prk_pmt",
+          "value_column": "pmt_amt",
+          "foreign_key": "vio_ref",
+          "local_key": "vio_no"
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_vio",
+      "target_table": "citations",
+      "target_column": "citation_status",
+      "operation": "enum_map",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "stat_cd",
+          "table": "tbl_prk_vio",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": [
+        {
+          "source_value": "0",
+          "target_value": "open"
+        },
+        {
+          "source_value": "1",
+          "target_value": "paid"
+        },
+        {
+          "source_value": "2",
+          "target_value": "void"
+        }
+      ],
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_permit",
+      "target_table": "parking_passes",
+      "target_column": "pass_id",
+      "operation": "stable_uuid",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "permit_no",
+          "table": "tbl_prk_permit",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": "legacy_parking.permit",
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_permit",
+      "target_table": "parking_passes",
+      "target_column": "legacy_permit_id",
+      "operation": "copy",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "permit_no",
+          "table": "tbl_prk_permit",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_permit",
+      "target_table": "parking_passes",
+      "target_column": "vehicle_id",
+      "operation": "stable_uuid",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "veh_ref",
+          "table": "tbl_prk_permit",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": "legacy_parking.vehicle",
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_permit",
+      "target_table": "parking_passes",
+      "target_column": "pass_type",
+      "operation": "copy",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "permit_kind",
+          "table": "tbl_prk_permit",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_permit",
+      "target_table": "parking_passes",
+      "target_column": "valid_from",
+      "operation": "copy",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "starts_on",
+          "table": "tbl_prk_permit",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_permit",
+      "target_table": "parking_passes",
+      "target_column": "expires_at",
+      "operation": "copy",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "exp_dt",
+          "table": "tbl_prk_permit",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_veh",
+      "target_table": "registered_vehicles",
+      "target_column": "vehicle_id",
+      "operation": "stable_uuid",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "veh_no",
+          "table": "tbl_prk_veh",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": "legacy_parking.vehicle",
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_veh",
+      "target_table": "registered_vehicles",
+      "target_column": "legacy_vehicle_id",
+      "operation": "copy",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "veh_no",
+          "table": "tbl_prk_veh",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_veh",
+      "target_table": "registered_vehicles",
+      "target_column": "account_id",
+      "operation": "stable_uuid",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "prs_ref",
+          "table": "tbl_prk_veh",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": "legacy_parking.person",
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_veh",
+      "target_table": "registered_vehicles",
+      "target_column": "license_plate",
+      "operation": "normalize_plate",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "plate_txt",
+          "table": "tbl_prk_veh",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_veh",
+      "target_table": "registered_vehicles",
+      "target_column": "registration_state",
+      "operation": "copy",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "plate_state",
+          "table": "tbl_prk_veh",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_pmt",
+      "target_table": "transactions",
+      "target_column": "transaction_id",
+      "operation": "stable_uuid",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "pmt_no",
+          "table": "tbl_prk_pmt",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": "legacy_parking.payment",
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_pmt",
+      "target_table": "transactions",
+      "target_column": "legacy_payment_id",
+      "operation": "copy",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "pmt_no",
+          "table": "tbl_prk_pmt",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_pmt",
+      "target_table": "transactions",
+      "target_column": "citation_id",
+      "operation": "stable_uuid",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "vio_ref",
+          "table": "tbl_prk_pmt",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": "legacy_parking.citation",
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_pmt",
+      "target_table": "transactions",
+      "target_column": "amount_cents",
+      "operation": "dollars_to_cents",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "pmt_amt",
+          "table": "tbl_prk_pmt",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    },
+    {
+      "source_table": "tbl_prk_pmt",
+      "target_table": "transactions",
+      "target_column": "paid_at",
+      "operation": "copy",
+      "inputs": [
+        {
+          "kind": "column",
+          "column": "paid_on",
+          "table": "tbl_prk_pmt",
+          "value_column": null,
+          "foreign_key": null,
+          "local_key": null
+        }
+      ],
+      "part": null,
+      "namespace": null,
+      "enum_entries": null,
+      "explanation": "Synthetic regression fixture.",
+      "needs_review": false,
+      "confidence": 1.0
+    }
+  ],
+  "questions": [],
+  "assumptions": []
+}

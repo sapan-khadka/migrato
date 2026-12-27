@@ -1,0 +1,218 @@
+{
+  "tables": [
+    {
+      "name": "tbl_prk_permit",
+      "columns": [
+        {
+          "name": "permit_no",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "veh_ref",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "permit_kind",
+          "type": "VARCHAR(30)",
+          "nullable": false
+        },
+        {
+          "name": "starts_on",
+          "type": "DATE",
+          "nullable": false
+        },
+        {
+          "name": "exp_dt",
+          "type": "DATE",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "permit_no"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "veh_ref"
+          ],
+          "referred_table": "tbl_prk_veh",
+          "referred_columns": [
+            "veh_no"
+          ]
+        }
+      ],
+      "unique_constraints": []
+    },
+    {
+      "name": "tbl_prk_person",
+      "columns": [
+        {
+          "name": "prs_no",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "nm_full",
+          "type": "VARCHAR(200)",
+          "nullable": false
+        },
+        {
+          "name": "eml_addr",
+          "type": "VARCHAR(254)",
+          "nullable": false
+        },
+        {
+          "name": "created_on",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "prs_no"
+      ],
+      "foreign_keys": [],
+      "unique_constraints": [
+        [
+          "eml_addr"
+        ]
+      ]
+    },
+    {
+      "name": "tbl_prk_pmt",
+      "columns": [
+        {
+          "name": "pmt_no",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "vio_ref",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "pmt_amt",
+          "type": "DECIMAL(12, 2)",
+          "nullable": false
+        },
+        {
+          "name": "paid_on",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "pmt_no"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "vio_ref"
+          ],
+          "referred_table": "tbl_prk_vio",
+          "referred_columns": [
+            "vio_no"
+          ]
+        }
+      ],
+      "unique_constraints": []
+    },
+    {
+      "name": "tbl_prk_veh",
+      "columns": [
+        {
+          "name": "veh_no",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "prs_ref",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "plate_txt",
+          "type": "VARCHAR(30)",
+          "nullable": false
+        },
+        {
+          "name": "plate_state",
+          "type": "CHAR(2)",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "veh_no"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "prs_ref"
+          ],
+          "referred_table": "tbl_prk_person",
+          "referred_columns": [
+            "prs_no"
+          ]
+        }
+      ],
+      "unique_constraints": [
+        [
+          "plate_state",
+          "plate_txt"
+        ]
+      ]
+    },
+    {
+      "name": "tbl_prk_vio",
+      "columns": [
+        {
+          "name": "vio_no",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "veh_ref",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "issued_on",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "ass_amt",
+          "type": "DECIMAL(12, 2)",
+          "nullable": false
+        },
+        {
+          "name": "adj_amt",
+          "type": "DECIMAL(12, 2)",
+          "nullable": false
+        },
+        {
+          "name": "stat_cd",
+          "type": "SMALLINT",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "vio_no"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "veh_ref"
+          ],
+          "referred_table": "tbl_prk_veh",
+          "referred_columns": [
+            "veh_no"
+          ]
+        }
+      ],
+      "unique_constraints": []
+    }
+  ]
+}
