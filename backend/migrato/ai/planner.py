@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.migrato.ai.coverage import check_mapping_coverage
 from backend.migrato.plan import (
     MigrationPlan,
     plan_digest,
@@ -204,10 +205,16 @@ def propose_migration(
         )
         digest = plan_digest(draft.plan)
 
+    coverage = check_mapping_coverage(
+        draft.suggestions,
+        target_schema,
+    )
+
     usage = response.usage
 
     return {
         "status": "review_required",
+        "mapping_coverage": coverage,
         "approved": False,
         "model": response.model,
         "evidence_sha256": hashlib.sha256(payload.encode("utf-8")).hexdigest(),
