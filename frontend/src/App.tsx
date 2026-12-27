@@ -1,121 +1,283 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  AlertCircle,
+  ArrowDownRight,
+  ArrowLeftRight,
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  CircleHelp,
+  Database,
+  GitBranch,
+  Layers3,
+  LoaderCircle,
+  LockKeyhole,
+  RefreshCcw,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Table2,
+  Workflow,
+} from 'lucide-react'
+import { api } from './lib/api'
+import type {
+  DatabaseSchema,
+  DiscoveryResponse,
+  TableMapping,
+  TableSchema,
+  TraditionalPlanningResponse,
+} from './lib/api'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+type WorkspaceView = 'discover' | 'map'
+type DatabaseSide = 'source' | 'target'
+
+const numberFormatter = new Intl.NumberFormat('en-US')
+const percent = (score: number) => `${Math.round(score * 100)}%`
+
+function DatabasePanel({
+  title,
+  subtitle,
+  database,
+  side,
+  selected,
+  onSelect,
+  filter,
+}: {
+  title: string
+  subtitle: string
+  database: DatabaseSchema
+  side: DatabaseSide
+  selected: string | null
+  onSelect: (side: DatabaseSide, name: string) => void
+  filter: string
+}) {
+  const visible = database.tables.filter((table) =>
+    table.name.toLowerCase().includes(filter.toLowerCase()),
+  )
+  const total = database.tables.reduce((sum, table) => sum + (table.row_count ?? 0), 0)
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <section className={`db-panel ${side}`} aria-label={`${title} schema`}>
+      <div className="db-head">
+        <div className="db-symbol"><Database size={19} /></div>
+        <div className="db-identity">
+          <span className="micro-label">{subtitle}</span>
+          <h3>{title}</h3>
+          <span className="subtle">{database.dialect} database</span>
         </div>
+        <span className="connection-label"><span className="online-dot" /> Connected</span>
+      </div>
+      <div className="db-stats">
+        <div><strong>{numberFormatter.format(total)}</strong><span>records</span></div>
+        <div><strong>{database.table_count}</strong><span>tables</span></div>
+        <div><strong>{database.tables.reduce((n, t) => n + t.columns.length, 0)}</strong><span>fields</span></div>
+      </div>
+      <div className="catalog-heading"><span>TABLES</span><span>{visible.length} displayed</span></div>
+      <div className="table-list">
+        {visible.map((table) => (
+          <button
+            type="button"
+            className={`table-choice ${selected === table.name ? 'active' : ''}`}
+            key={table.name}
+            onClick={() => onSelect(side, table.name)}
+            aria-pressed={selected === table.name}
+          >
+            <Table2 size={15} aria-hidden="true" />
+            <span className="table-name">{table.name}</span>
+            <span className="table-count">{table.row_count === null ? '—' : numberFormatter.format(table.row_count)}</span>
+            <ChevronRight size={15} aria-hidden="true" />
+          </button>
+        ))}
+        {visible.length === 0 && <p className="empty">No matching tables.</p>}
+      </div>
+    </section>
+  )
+}
+
+function TableDetails({ table, side }: { table: TableSchema; side: DatabaseSide }) {
+  const foreignColumns = new Set(table.foreign_keys.flatMap((key) => key.columns))
+  return (
+    <section className="details-panel" aria-label={`${table.name} columns`}>
+      <div className="section-heading">
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
+          <span className="micro-label">{side === 'source' ? 'SOURCE TABLE' : 'DESTINATION TABLE'}</span>
+          <h3>{table.name}</h3>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+        <span className="surface-pill">{table.columns.length} fields</span>
+      </div>
+      <div className="columns-table" role="table" aria-label="Table fields">
+        <div className="field-row field-header" role="row"><span>FIELD</span><span>TYPE</span><span>KEY</span></div>
+        {table.columns.map((column) => (
+          <div className="field-row" role="row" key={column.name}>
+            <span className="mono name-cell" title={column.name}>{column.name}</span>
+            <span className="mono field-type" title={column.type}>{column.type}</span>
+            <span className="field-keys">
+              {table.primary_key.includes(column.name) && <span className="key-label pk">PK</span>}
+              {foreignColumns.has(column.name) && <span className="key-label fk">FK</span>}
+              {!table.primary_key.includes(column.name) && !foreignColumns.has(column.name) && <span className="subtle">—</span>}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="details-footer"><GitBranch size={14} /> {table.foreign_keys.length} foreign-key relationships · Read-only schema metadata</p>
+    </section>
+  )
+}
+
+function MappingReview({ mappings, selected, onSelected }: {
+  mappings: TableMapping[]
+  selected: string | null
+  onSelected: (value: string) => void
+}) {
+  const current = mappings.find((item) => item.target_table === selected) ?? mappings[0]
+  const top = current?.candidates[0]
+
+  return (
+    <div className="mapping-layout">
+      <section className="mapping-list" aria-label="Destination mapping candidates">
+        <div className="mapping-list-heading">TARGET TABLES <span>{mappings.length}</span></div>
+        {mappings.map((item) => (
+          <button
+            key={item.target_table}
+            type="button"
+            className={`mapping-choice ${item.target_table === current?.target_table ? 'active' : ''}`}
+            onClick={() => onSelected(item.target_table)}
+          >
+            <span className="mapping-choice-title">{item.target_table}</span>
+            <span className="mapping-choice-sub">Top candidate: {item.candidates[0]?.source_table ?? 'None'}</span>
+            <span className="mapping-score">{item.candidates[0] ? percent(item.candidates[0].score) : '—'}</span>
+          </button>
+        ))}
       </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
+      <section className="mapping-detail">
+        {current && top ? (
+          <>
+            <div className="section-heading"><div><span className="micro-label">REVIEW SUGGESTION</span><h3>{current.target_table}</h3></div><span className="warning-pill">Needs review</span></div>
+            <div className="mapping-connection">
+              <div><small>PROPOSED SOURCE</small><strong>{top.source_table}</strong></div>
+              <ArrowRight size={22} aria-hidden="true" />
+              <div><small>DESTINATION</small><strong>{current.target_table}</strong></div>
+            </div>
+            <div className="confidence-row"><span>Heuristic similarity score</span><strong>{percent(top.score)}</strong></div>
+            <div className="score-track"><div style={{ width: percent(top.score) }} /></div>
+            <div className="mapping-columns"><div className="field-row field-header"><span>TARGET FIELD</span><span>TOP SOURCE FIELD</span><span>SCORE</span></div>
+              {top.columns.map((field) => (
+                <div className="field-row" key={field.target_column}>
+                  <span className="mono name-cell">{field.target_column}</span>
+                  <span className="mono name-cell">{field.candidates[0]?.source_column ?? '—'}</span>
+                  <span className="field-score">{field.candidates[0] ? percent(field.candidates[0].score) : '—'}</span>
+                </div>
+              ))}
+            </div>
+            <div className="review-note"><AlertCircle size={17} /><p>These are similarity-ranked candidates, not an approved or executable migration plan. Mapping correctness and transformation rules still require independent review.</p></div>
+          </>
+        ) : <p className="empty">No candidate mappings available.</p>}
       </section>
+    </div>
+  )
+}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+function App() {
+  const [view, setView] = useState<WorkspaceView>('discover')
+  const [data, setData] = useState<DiscoveryResponse | null>(null)
+  const [planning, setPlanning] = useState<TraditionalPlanningResponse | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [refresh, setRefresh] = useState(0)
+  const [search, setSearch] = useState('')
+  const [selected, setSelected] = useState<{ side: DatabaseSide; name: string } | null>(null)
+  const [selectedMapping, setSelectedMapping] = useState<string | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    Promise.all([api.schemas(controller.signal), api.traditional(controller.signal)])
+      .then(([schemas, candidates]) => {
+        if (controller.signal.aborted) return
+        setData(schemas)
+        setPlanning(candidates)
+        setError(null)
+      })
+      .catch((cause: unknown) => {
+        if (controller.signal.aborted) return
+        setError(cause instanceof Error ? cause.message : 'Unable to load migration workspace')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
+  }, [refresh])
+
+  const detailTable = useMemo(() => {
+    if (!data || !selected) return null
+    return data[selected.side].tables.find((table) => table.name === selected.name) ?? null
+  }, [data, selected])
+
+  function reload() {
+    setLoading(true)
+    setError(null)
+    setRefresh((value) => value + 1)
+  }
+
+  const recordCount = (side: DatabaseSide) =>
+    data?.[side].tables.reduce((sum, table) => sum + (table.row_count ?? 0), 0) ?? 0
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand"><div className="brand-mark"><Layers3 size={21} /></div><span>migrato<span className="brand-period">.</span></span></div>
+        <div className="workspace-label">WORKSPACE</div>
+        <div className="workspace-project"><span className="project-avatar">P</span><div><strong>Parking migration</strong><small>Synthetic demonstration</small></div><ChevronDown size={15} /></div>
+        <div className="sidebar-section-label">MIGRATION FLOW</div>
+        <nav aria-label="Migration stages" className="sidebar-nav">
+          <button className={view === 'discover' ? 'nav-active' : ''} onClick={() => setView('discover')} type="button"><Database size={17} /> Discover <span className="nav-index">01</span></button>
+          <button className={view === 'map' ? 'nav-active' : ''} onClick={() => setView('map')} type="button"><Workflow size={17} /> Map <span className="nav-index">02</span></button>
+          <button disabled type="button"><ShieldCheck size={17} /> Validate <LockKeyhole size={13} /></button>
+          <button disabled type="button"><ArrowLeftRight size={17} /> Migrate <LockKeyhole size={13} /></button>
+          <button disabled type="button"><CheckCircle2 size={17} /> Verify <LockKeyhole size={13} /></button>
+        </nav>
+        <div className="sidebar-bottom"><div className="environment"><span className="online-dot" /><span>Local environment</span></div><div className="sidebar-footnote"><LockKeyhole size={14} /> Read-only workspace</div></div>
+      </aside>
+
+      <main className="main-area">
+        <header className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={14} /> Parking migration <ChevronRight size={14} /> <strong>{view === 'discover' ? 'Discover' : 'Map'}</strong></div><span className="topbar-mode"><ShieldCheck size={15} /> Safe preview mode</span></header>
+        <div className="content">
+          <div className="intro">
+            <div><div className="eyebrow"><span className="eyebrow-line" /> MIGRATION WORKSPACE / {view === 'discover' ? '01 DISCOVER' : '02 MAP'}</div><h1>{view === 'discover' ? 'Understand your data.' : 'Review the mappings.'}</h1><p>{view === 'discover' ? 'Explore live schema structures before planning the migration.' : 'Inspect deterministic mapping suggestions before introducing AI assistance.'}</p></div>
+            <button className="outline-button" type="button" onClick={reload} disabled={loading}><RefreshCcw size={16} className={loading ? 'spin' : ''} /> Refresh data</button>
+          </div>
+
+          {error && <div className="error-banner" role="alert"><AlertCircle size={18} /><span>{error}. Confirm FastAPI is available on port 8000.</span><button type="button" onClick={reload}>Retry</button></div>}
+          {loading && <div className="loading-state" role="status"><LoaderCircle className="spin" size={26} /><p>Connecting to your migration workspace…</p></div>}
+          {!loading && !data && !error && <div className="loading-state">No schema data returned.</div>}
+
+          {data && !loading && <>
+            <div className="overview-stats">
+              <div className="stat"><span>Source records</span><strong>{numberFormatter.format(recordCount('source'))}</strong><small>LegacyPark · MySQL</small></div>
+              <div className="stat"><span>Destination records</span><strong>{numberFormatter.format(recordCount('target'))}</strong><small>ParkFlow · PostgreSQL</small></div>
+              <div className="stat"><span>Tables discovered</span><strong>{data.source.table_count + data.target.table_count}</strong><small>Across both databases</small></div>
+              <div className="stat"><span>Planning status</span><strong className="review-stat">Review required</strong><small>Nothing is approved or executed</small></div>
+            </div>
+
+            {view === 'discover' ? <>
+              <div className="section-toolbar"><div><h2>Connected systems</h2><p>Live metadata and record counts from configured local databases.</p></div><label className="searchbox"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Filter tables..." aria-label="Filter tables" /></label></div>
+              <div className="databases-grid">
+                <DatabasePanel title="LegacyPark" subtitle="SOURCE DATABASE" database={data.source} side="source" selected={selected?.side === 'source' ? selected.name : null} onSelect={(side, name) => setSelected({ side, name })} filter={search} />
+                <DatabasePanel title="ParkFlow" subtitle="DESTINATION DATABASE" database={data.target} side="target" selected={selected?.side === 'target' ? selected.name : null} onSelect={(side, name) => setSelected({ side, name })} filter={search} />
+              </div>
+              {detailTable ? <TableDetails table={detailTable} side={selected!.side} /> : <div className="hint-panel"><CircleHelp size={18} /><span>Select a table to inspect its columns, types and relationships.</span></div>}
+              <div className="next-action"><div><span className="micro-label">NEXT STEP</span><h3>Ready to explore the mapping?</h3><p>Compare source and destination field candidates generated by deterministic rules.</p></div><button type="button" className="primary-button" onClick={() => setView('map')}>Review mappings <ArrowRight size={16} /></button></div>
+            </> : <>
+              <div className="section-toolbar"><div><h2>Conventional planning</h2><p>Similarity-based rankings for each target table. No AI request is made.</p></div><span className="surface-pill"><Workflow size={14} /> traditional_v1</span></div>
+              {planning ? <MappingReview mappings={planning.mappings} selected={selectedMapping} onSelected={setSelectedMapping} /> : <div className="error-banner">Mapping suggestions unavailable.</div>}
+              <div className="next-action ai-notice"><Sparkles size={20} /><div><h3>AI-assisted semantic planning</h3><p>Coming next: proposals, transformation review and independently checked corrections. Provider calls are disabled in this interface.</p></div><span className="coming-soon">COMING NEXT</span></div>
+            </>}
+          </>}
+          <footer className="page-footer"><span>Demo data is synthetic. This workspace does not execute migrations.</span><span><ArrowDownRight size={13} /> Powered by the Migrato migration engine</span></footer>
+        </div>
+      </main>
+    </div>
   )
 }
 
