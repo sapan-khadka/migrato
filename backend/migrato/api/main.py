@@ -3,6 +3,8 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from backend.migrato.api.schemas import router as schemas_router
+
 app = FastAPI(
     title="Migrato API",
     description="AI-assisted, independently verified data migration.",
@@ -23,3 +25,6 @@ def health() -> HealthResponse:
         service="migrato",
         version=app.version,
     )
+
+
+app.include_router(schemas_router)
