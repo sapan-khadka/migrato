@@ -1,7 +1,6 @@
 """Offline tests for parking financial profiling."""
 
 from decimal import Decimal
-from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
