@@ -11,6 +11,11 @@ from pydantic import (
     model_validator,
 )
 
+from backend.migrato.relationships import (
+    validate_relationships,
+    validate_source_coverage,
+)
+
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -216,5 +221,11 @@ def validate_against_schemas(plan, source_schema, target_schema):
                     errors.append("Aggregate lacks a matching foreign key.")
 
         completed.add(table.target_table)
+
+    if not errors:
+        errors.extend(validate_source_coverage(plan, source_schema))
+
+    if not errors:
+        errors.extend(validate_relationships(plan, source_schema, target_schema))
 
     return errors

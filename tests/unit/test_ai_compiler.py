@@ -22,7 +22,17 @@ def schemas():
     source = {
         "tables": [
             table("old_customers", ["id"]),
-            table("old_orders", ["id", "customer_ref"]),
+            table(
+                "old_orders",
+                ["id", "customer_ref"],
+                [
+                    {
+                        "columns": ["customer_ref"],
+                        "referred_table": "old_customers",
+                        "referred_columns": ["id"],
+                    }
+                ],
+            ),
         ]
     }
 
@@ -197,3 +207,98 @@ def test_cyclic_dependencies_are_rejected():
 
     with pytest.raises(PlanCompilationError, match="cyclic"):
         compile_plan(draft(), source, target)
+
+
+def test_unmapped_source_table_is_rejected():
+    source, target = schemas()
+    source["tables"].append(table("old_payments", ["id"]))
+
+    with pytest.raises(PlanCompilationError, match="Unmapped source table"):
+        compile_plan(draft(), source, target)
+
+
+def test_missing_source_relationship_is_rejected():
+    source, target = schemas()
+    source["tables"][1]["foreign_keys"] = []
+
+    with pytest.raises(PlanCompilationError, match="Source relationship mismatch"):
+        compile_plan(draft(), source, target)
+
+
+def test_wrong_source_relationship_column_is_rejected():
+    source, target = schemas()
+    proposal = draft()
+
+    proposal.suggestions[1].inputs[0].column = "id"
+
+    with pytest.raises(PlanCompilationError, match="Source relationship mismatch"):
+        compile_plan(proposal, source, target)
+
+
+def uuid_draft():
+    proposal = draft()
+
+    for item in proposal.suggestions:
+        item.operation = "stable_uuid"
+        item.namespace = (
+            "test.orders"
+            if item.target_table == "orders" and item.target_column == "id"
+            else "test.customers"
+        )
+
+    return proposal
+
+
+def test_matching_uuid_namespaces_are_accepted():
+    source, target = schemas()
+
+    plan = compile_plan(uuid_draft(), source, target)
+
+    assert plan.planner == "ai"
+
+
+def test_mismatched_uuid_namespace_is_rejected():
+    source, target = schemas()
+    proposal = uuid_draft()
+
+    proposal.suggestions[1].namespace = "wrong.namespace"
+
+    with pytest.raises(PlanCompilationError, match="UUID namespace mismatch"):
+        compile_plan(proposal, source, target)
+
+
+def test_incompatible_relationship_operations_are_rejected():
+    source, target = schemas()
+    proposal = uuid_draft()
+
+    proposal.suggestions[1].operation = "copy"
+    proposal.suggestions[1].namespace = None
+
+    with pytest.raises(
+        PlanCompilationError,
+        match="Incompatible relationship operations",
+    ):
+        compile_plan(proposal, source, target)
+
+
+def test_duplicate_source_table_mapping_is_rejected():
+    source, target = schemas()
+
+    target["tables"].append(table("archived_customers", ["id"]))
+
+    proposal = draft()
+
+    proposal.suggestions.append(
+        suggestion(
+            "old_customers",
+            "archived_customers",
+            "id",
+            "id",
+        )
+    )
+
+    with pytest.raises(
+        PlanCompilationError,
+        match="Source table mapped multiple times",
+    ):
+        compile_plan(proposal, source, target)
