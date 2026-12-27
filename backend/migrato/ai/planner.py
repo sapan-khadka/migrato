@@ -138,6 +138,7 @@ def propose_migration(
     *,
     evidence_mode="schema",
     financial_profile=None,
+    complete_coverage=False,
 ):
     """Generate a review-only AI proposal; never execute migration."""
 
@@ -180,11 +181,28 @@ def propose_migration(
     if len(payload.encode("utf-8")) > MAX_EVIDENCE_BYTES:
         raise ValueError("Combined AI evidence exceeds safety limit.")
 
+    instructions = SYSTEM_INSTRUCTIONS
+
+    if type(complete_coverage) is not bool:
+        raise ValueError("Complete coverage flag must be boolean.")
+
+    if complete_coverage:
+        instructions += """
+Coverage requirement:
+- Return exactly one MappingSuggestion for every target column.
+- Include destination primary keys and computed columns.
+- Do not omit a field because its transformation is uncertain.
+- If a source or operation cannot be justified, set operation="unknown",
+  needs_review=true, and explain what evidence is missing.
+- Never invent a source column to satisfy coverage.
+- A completed suggestion list does not imply an executable plan.
+"""
+
     started = perf_counter()
 
     response = client.responses.parse(
         model=model,
-        instructions=SYSTEM_INSTRUCTIONS,
+        instructions=instructions,
         input=(
             "Analyze this schema evidence. Return a reviewable "
             "migration draft. No other business documentation "
@@ -257,6 +275,7 @@ def propose_migration(
         "status": "review_required",
         "mapping_coverage": coverage,
         "evidence_mode": evidence_mode,
+        "complete_coverage_requested": complete_coverage,
         "approved": False,
         "model": response.model,
         "evidence_sha256": hashlib.sha256(payload.encode("utf-8")).hexdigest(),

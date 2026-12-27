@@ -270,3 +270,52 @@ def test_financial_mode_requires_citation_table():
         )
 
     assert captured == {}
+
+
+def test_complete_coverage_prompt_is_opt_in():
+    source, target = schemas()
+    captured = {}
+
+    result = propose_migration(
+        recording_client(captured),
+        "test-model",
+        source,
+        target,
+        complete_coverage=True,
+    )
+
+    assert "exactly one MappingSuggestion" in captured["instructions"]
+    assert 'operation="unknown"' in captured["instructions"]
+    assert result["complete_coverage_requested"] is True
+    assert result["approved"] is False
+
+
+def test_default_prompt_is_unchanged():
+    source, target = schemas()
+    captured = {}
+
+    result = propose_migration(
+        recording_client(captured),
+        "test-model",
+        source,
+        target,
+    )
+
+    assert "Coverage requirement:" not in captured["instructions"]
+    assert result["complete_coverage_requested"] is False
+
+
+def test_invalid_complete_coverage_flag_is_rejected():
+    source, target = schemas()
+    captured = {}
+
+    with pytest.raises(ValueError, match="boolean"):
+        propose_migration(
+            recording_client(captured),
+            "test-model",
+            source,
+            target,
+            complete_coverage="yes",
+        )
+
+    assert captured == {}
