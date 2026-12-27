@@ -28,6 +28,7 @@ PROVIDER_ARGS = {
 def isolate(monkeypatch):
     monkeypatch.delenv("MIGRATO_LIVE_AI_ENABLED", raising=False)
     monkeypatch.setattr(live_ai, "_requests_used", 0)
+    monkeypatch.setattr(live_ai, "_sessions", live_ai.ProposalSessions())
     monkeypatch.setattr(live_ai, "provider_key", lambda: "test-key")
 
     database = Mock(side_effect=AssertionError("Unexpected DB access"))
