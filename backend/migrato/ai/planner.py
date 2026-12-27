@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.migrato.ai.coverage import check_mapping_coverage
+from backend.migrato.ai.evidence import build_evidence
 from backend.migrato.plan import (
     MigrationPlan,
     plan_digest,
@@ -133,10 +134,17 @@ def propose_migration(
     model,
     source_schema,
     target_schema,
+    *,
+    evidence_mode="schema",
 ):
     """Generate a review-only AI proposal; never execute migration."""
 
-    evidence = prepare_evidence(source_schema, target_schema)
+    if evidence_mode == "schema":
+        evidence = prepare_evidence(source_schema, target_schema)
+    elif evidence_mode == "profiled":
+        evidence = build_evidence(source_schema, target_schema)
+    else:
+        raise ValueError("Unsupported AI evidence mode.")
     payload = json.dumps(evidence, sort_keys=True)
 
     started = perf_counter()
@@ -215,6 +223,7 @@ def propose_migration(
     return {
         "status": "review_required",
         "mapping_coverage": coverage,
+        "evidence_mode": evidence_mode,
         "approved": False,
         "model": response.model,
         "evidence_sha256": hashlib.sha256(payload.encode("utf-8")).hexdigest(),
