@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from backend.migrato.api.planning import router as planning_router
 from backend.migrato.api.schemas import router as schemas_router
 
 app = FastAPI(
@@ -28,3 +29,5 @@ def health() -> HealthResponse:
 
 
 app.include_router(schemas_router)
+
+app.include_router(planning_router)
