@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { AlertCircle, CheckCircle2, ClipboardCheck, Download, FileText, LoaderCircle, RotateCcw, ShieldCheck } from 'lucide-react'
 import {
   loadClarificationTemplate,
   prepareClarifications,
 } from '../lib/clarifications'
-import type { ClarificationTemplate, EditableRule, PreparedResponse } from '../lib/clarifications'
+import type { ClarificationTemplate, EditableRule, PreparedClarification, PreparedResponse } from '../lib/clarifications'
 import './BusinessClarificationEditor.css'
 
 const categoryTitles: Record<string, string> = {
@@ -19,7 +19,11 @@ const categoryTitles: Record<string, string> = {
   license_plates: 'License-plate normalization',
 }
 
-export function BusinessClarificationEditor() {
+export function BusinessClarificationEditor({ onPreparedChange, locked = false }: {
+  onPreparedChange?: (document: PreparedClarification | null) => void
+  locked?: boolean
+} = {}) {
+  const editorId = useId()
   const [template, setTemplate] = useState<ClarificationTemplate | null>(null)
   const [rules, setRules] = useState<EditableRule[]>([])
   const [loading, setLoading] = useState(true)
@@ -49,33 +53,37 @@ export function BusinessClarificationEditor() {
     generation.current += 1
     setConfirmed(false)
     setPrepared(null)
+    onPreparedChange?.(null)
     setPreparing(false)
     setPreview(false)
     setError(null)
   }
 
   function updateRule(id: string, requirement: string) {
+    if (locked) return
     invalidate()
     setRules((existing) => existing.map((item) => item.id === id ? { ...item, requirement } : item))
   }
 
   function loadSamples() {
-    if (!template) return
+    if (!template || locked) return
     invalidate()
     setRules(template.rules.map(({ id, sample_requirement }) => ({ id, requirement: sample_requirement })))
   }
 
   function clearAll() {
+    if (locked) return
     invalidate()
     setRules((existing) => existing.map((item) => ({ ...item, requirement: '' })))
   }
 
   async function prepare() {
-    if (!template || !complete || !confirmed || preparing) return
+    if (!template || !complete || !confirmed || preparing || locked) return
     const ticket = ++generation.current
     const snapshot = rules.map((rule) => ({ ...rule, requirement: rule.requirement.trim() }))
     setPreparing(true)
     setPrepared(null)
+    onPreparedChange?.(null)
     setError(null)
     try {
       const result = await prepareClarifications(snapshot)
@@ -85,6 +93,7 @@ export function BusinessClarificationEditor() {
         throw new Error('Server returned different requirements')
       }
       setPrepared(result)
+      onPreparedChange?.(result.clarifications)
       setPreview(false)
     } catch (cause: unknown) {
       if (generation.current === ticket) setError(cause instanceof Error ? cause.message : 'Unable to prepare requirements')
@@ -128,8 +137,8 @@ export function BusinessClarificationEditor() {
           <div className="clarification-progress">
             <div><strong>{completeCount} / 8</strong><span>requirements completed</span></div>
             <div className="clarification-actions">
-              <button type="button" onClick={loadSamples}><RotateCcw size={14} /> Load sample rules</button>
-              <button type="button" onClick={clearAll}>Clear all</button>
+              <button type="button" onClick={loadSamples} disabled={locked}><RotateCcw size={14} /> Load sample rules</button>
+              <button type="button" onClick={clearAll} disabled={locked}>Clear all</button>
             </div>
           </div>
           <div className="clarification-progress-track" aria-label={`${completeCount} of 8 requirements complete`}>
@@ -139,12 +148,13 @@ export function BusinessClarificationEditor() {
           <div className="clarification-rule-grid">
             {template.rules.map((item, index) => (
               <div className="clarification-rule" key={item.id}>
-                <label htmlFor={`clarification-${item.id}`}>
+                <label htmlFor={`${editorId}-${item.id}`}>
                   <span><small>{item.id} · {String(index + 1).padStart(2, '0')}</small><strong>{categoryTitles[item.category] ?? item.category}</strong></span>
                   {rules[index]?.requirement.trim() ? <CheckCircle2 size={16} aria-label="Filled" /> : <span className="clarification-required">Required</span>}
                 </label>
                 <textarea
-                  id={`clarification-${item.id}`}
+                  id={`${editorId}-${item.id}`}
+                  disabled={locked}
                   value={rules[index]?.requirement ?? ''}
                   maxLength={1500}
                   rows={4}
@@ -160,13 +170,13 @@ export function BusinessClarificationEditor() {
               <input
                 type="checkbox"
                 checked={confirmed}
-                disabled={!complete}
-                onChange={(event: ChangeEvent<HTMLInputElement>) => { generation.current += 1; setPrepared(null); setPreview(false); setConfirmed(event.target.checked) }}
+                disabled={!complete || locked}
+                onChange={(event: ChangeEvent<HTMLInputElement>) => { if (locked) return; invalidate(); setConfirmed(event.target.checked) }}
               />
               <span>I confirm these requirements for <strong>migration planning only</strong>. This does not approve or execute a migration.</span>
             </label>
             <div className="clarification-submit-row">
-              <button type="button" className="clarification-submit" disabled={!complete || !confirmed || preparing} onClick={() => { void prepare() }}>
+              <button type="button" className="clarification-submit" disabled={!complete || !confirmed || preparing || locked} onClick={() => { void prepare() }}>
                 {preparing ? <LoaderCircle size={16} className="spin" /> : <ClipboardCheck size={16} />}
                 {preparing ? 'Preparing…' : 'Prepare confirmed requirements'}
               </button>
