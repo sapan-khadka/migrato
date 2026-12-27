@@ -74,8 +74,30 @@ def compile_field(suggestion):
     inputs = []
 
     for item in suggestion.inputs:
-        data = item.model_dump(exclude_none=True)
-        inputs.append(data)
+        if item.kind == "column":
+            if item.table not in (None, suggestion.source_table):
+                raise ValueError("Column input belongs to a different source table.")
+
+            if (
+                not item.column
+                or item.value_column is not None
+                or item.foreign_key is not None
+                or item.local_key is not None
+            ):
+                raise ValueError("Invalid column input parameters.")
+
+            inputs.append(
+                {
+                    "kind": "column",
+                    "column": item.column,
+                }
+            )
+
+        elif item.kind == "sum":
+            if item.column is not None:
+                raise ValueError("Aggregate cannot use a column field.")
+
+            inputs.append(item.model_dump(exclude_none=True))
 
     mapping = None
 

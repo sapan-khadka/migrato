@@ -169,12 +169,71 @@ def test_unsupported_operation_is_rejected():
 
 def test_unexpected_input_parameters_are_rejected():
     item = column("invoice_id")
-    item["table"] = "unexpected_table"
+    item["value_column"] = "unexpected_amount"
 
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValueError, match="Invalid column input parameters"):
         compile_field(suggestion(inputs=[item]))
 
 
 def test_unrelated_transformation_parameters_are_rejected():
     with pytest.raises(ValidationError):
         compile_field(suggestion(namespace="unexpected"))
+
+
+def test_compile_model_column_with_matching_table():
+    item = column("invoice_id")
+    item["table"] = "invoices"
+
+    field = compile_field(suggestion(inputs=[item]))
+
+    assert field.inputs[0].column == "invoice_id"
+    assert field.inputs[0].model_dump() == {
+        "kind": "column",
+        "column": "invoice_id",
+    }
+
+
+def test_compile_model_column_with_conflicting_table():
+    item = column("invoice_id")
+    item["table"] = "other_invoices"
+
+    with pytest.raises(ValueError, match="different source table"):
+        compile_field(suggestion(inputs=[item]))
+
+
+def test_compile_model_aggregation_with_table_qualified_columns():
+    assessed = column("assessed")
+    adjustment = column("adjustment")
+
+    assessed["table"] = "invoices"
+    adjustment["table"] = "invoices"
+
+    field = compile_field(
+        suggestion(
+            target_column="balance_cents",
+            operation="outstanding_cents",
+            inputs=[assessed, adjustment, aggregate()],
+        )
+    )
+
+    assert isinstance(field.inputs[0], ColumnInput)
+    assert isinstance(field.inputs[2], SumInput)
+    assert field.inputs[2].foreign_key == "invoice_ref"
+
+
+def test_aggregate_rejects_conflicting_column_parameter():
+    item = aggregate()
+    item["column"] = "unexpected"
+
+    with pytest.raises(ValueError, match="Aggregate cannot"):
+        compile_field(
+            suggestion(
+                target_column="balance_cents",
+                operation="outstanding_cents",
+                inputs=[
+                    column("assessed"),
+                    column("adjustment"),
+                    item,
+                ],
+            )
+        )
