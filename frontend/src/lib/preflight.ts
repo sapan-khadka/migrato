@@ -51,7 +51,7 @@ export function checkCandidate(v:unknown):Candidate {
   if(!keys(v,CANDIDATE_KEYS)||!safeScope(v))throw new Error('Archived candidate failed safety or provenance checks.')
   return v
 }
-function validVerification(v:unknown,expected:Counts,actual:Counts):v is Verification {
+export function validVerification(v:unknown,expected:Counts,actual:Counts):v is Verification {
   if(!keys(v,['passed','expected_records','actual_records','matched_records','expected_fields','matched_fields','table_results','error_count','errors'])||
     !bool(v.passed)||!['expected_records','actual_records','matched_records','expected_fields','matched_fields','error_count'].every(k=>count(v[k]))||
     !keys(v.table_results,TABLES)||!object(v.errors)||!Object.values(v.errors).every(count))return false
@@ -70,7 +70,7 @@ function validVerification(v:unknown,expected:Counts,actual:Counts):v is Verific
   return matched===r.matched_records&&r.passed===(r.error_count===0)&&
     (!r.passed||(r.matched_records===r.expected_records&&r.matched_fields===r.expected_fields))
 }
-function validFinance(v:unknown):v is Finance {
+export function validFinance(v:unknown):v is Finance {
   if(!keys(v,['passed','expected_totals_cents','candidate_totals_cents','differences_cents','invalid_citations','invalid_payments','status_counts_match'])||
     !bool(v.passed)||!bool(v.status_counts_match)||!count(v.invalid_citations)||!count(v.invalid_payments)||
     !money(v.expected_totals_cents)||!money(v.candidate_totals_cents)||!money(v.differences_cents))return false

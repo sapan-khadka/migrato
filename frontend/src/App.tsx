@@ -12,7 +12,6 @@ import {
   GitBranch,
   Layers3,
   LoaderCircle,
-  LockKeyhole,
   RefreshCcw,
   Search,
   ShieldCheck,
@@ -24,6 +23,8 @@ import { RecordedComparison } from './components/RecordedComparison'
 import { BusinessClarificationEditor } from './components/BusinessClarificationEditor'
 import { LivePlanningWorkspace } from './components/LivePlanningWorkspace'
 import { ValidationWorkspace } from './components/ValidationWorkspace'
+import { MigrateWorkspace } from './components/MigrateWorkspace'
+import { VerifyWorkspace } from './components/VerifyWorkspace'
 import { api } from './lib/api'
 import type {
   DatabaseSchema,
@@ -34,12 +35,20 @@ import type {
 } from './lib/api'
 import './App.css'
 
-type WorkspaceView = 'discover' | 'map' | 'validate'
+type WorkspaceView = 'discover' | 'map' | 'validate' | 'migrate' | 'verify'
 type MappingMode = 'traditional' | 'ai' | 'compare' | 'live'
 type DatabaseSide = 'source' | 'target'
 
 const numberFormatter = new Intl.NumberFormat('en-US')
 const percent = (score: number) => `${Math.round(score * 100)}%`
+const stages: Record<WorkspaceView, { title: string; eyebrow: string; description: string; name: string }> = {
+  discover: { title: 'Understand your data.', eyebrow: '01 DISCOVER', name: 'Discover', description: 'Explore live schema structures before planning the migration.' },
+  map: { title: 'Review the mappings.', eyebrow: '02 MAP', name: 'Map', description: 'Review conventional rankings, recorded experiments, or optional live AI proposals.' },
+  validate: { title: 'Validate your candidate.', eyebrow: '03 VALIDATE', name: 'Validate', description: 'Review mappings, compile an unapproved candidate, and validate its preserved archive with a read-only dry run.' },
+  migrate: { title: 'Migrate with safeguards.', eyebrow: '04 MIGRATE', name: 'Migrate', description: 'Inspect the isolated database, review the current plan, and require explicit human approval before any write.' },
+  verify: { title: 'Verify persisted data.', eyebrow: '05 VERIFY', name: 'Verify', description: 'Independently compare actual PostgreSQL records and financial balances with source-derived expectations.' },
+}
+
 
 function DatabasePanel({
   title,
@@ -241,25 +250,25 @@ function App() {
           <button className={view === 'discover' ? 'nav-active' : ''} onClick={() => setView('discover')} type="button"><Database size={17} /> Discover <span className="nav-index">01</span></button>
           <button className={view === 'map' ? 'nav-active' : ''} onClick={() => setView('map')} type="button"><Workflow size={17} /> Map <span className="nav-index">02</span></button>
           <button className={view === 'validate' ? 'nav-active' : ''} onClick={() => setView('validate')} type="button" aria-label="Validate"><ShieldCheck size={17} /> Validate <span className="nav-index">03</span></button>
-          <button disabled type="button"><ArrowLeftRight size={17} /> Migrate <LockKeyhole size={13} /></button>
-          <button disabled type="button"><CheckCircle2 size={17} /> Verify <LockKeyhole size={13} /></button>
+          <button className={view === 'migrate' ? 'nav-active' : ''} onClick={() => setView('migrate')} type="button"><ArrowLeftRight size={17} /> Migrate <span className="nav-index">04</span></button>
+          <button className={view === 'verify' ? 'nav-active' : ''} onClick={() => setView('verify')} type="button"><CheckCircle2 size={17} /> Verify <span className="nav-index">05</span></button>
         </nav>
-        <div className="sidebar-bottom"><div className="environment"><span className="online-dot" /><span>Local environment</span></div><div className="sidebar-footnote"><LockKeyhole size={14} /> Read-only workspace</div></div>
+        <div className="sidebar-bottom"><div className="environment"><span className="online-dot" /><span>Local environment</span></div><div className="sidebar-footnote"><ShieldCheck size={14} /> Writes require explicit operator authorization</div></div>
       </aside>
 
       <main className="main-area">
-        <header className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={14} /> Parking migration <ChevronRight size={14} /> <strong>{view === 'discover' ? 'Discover' : view === 'map' ? 'Map' : 'Validate'}</strong></div><span className="topbar-mode"><ShieldCheck size={15} /> Safe preview mode</span></header>
+        <header className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={14} /> Parking migration <ChevronRight size={14} /> <strong>{stages[view].name}</strong></div><span className="topbar-mode"><ShieldCheck size={15} /> Local synthetic demo · backend-gated writes</span></header>
         <div className="content">
           <div className="intro">
-            <div><div className="eyebrow"><span className="eyebrow-line" /> MIGRATION WORKSPACE / {view === 'discover' ? '01 DISCOVER' : view === 'map' ? '02 MAP' : '03 VALIDATE'}</div><h1>{view === 'discover' ? 'Understand your data.' : view === 'map' ? 'Review the mappings.' : 'Validate your candidate.'}</h1><p>{view === 'discover' ? 'Explore live schema structures before planning the migration.' : view === 'map' ? 'Review conventional rankings, recorded experiments, or optional live AI proposals.' : 'Review mappings, compile an unapproved candidate, and validate its preserved archive with a read-only dry run.'}</p></div>
-            {view !== 'validate' && <button className="outline-button" type="button" onClick={reload} disabled={loading}><RefreshCcw size={16} className={loading ? 'spin' : ''} /> Refresh data</button>}
+            <div><div className="eyebrow"><span className="eyebrow-line" /> MIGRATION WORKSPACE / {stages[view].eyebrow}</div><h1>{stages[view].title}</h1><p>{stages[view].description}</p></div>
+            {(view === 'discover' || view === 'map') && <button className="outline-button" type="button" onClick={reload} disabled={loading}><RefreshCcw size={16} className={loading ? 'spin' : ''} /> Refresh data</button>}
           </div>
 
           {error && <div className="error-banner" role="alert"><AlertCircle size={18} /><span>{error}. Confirm FastAPI is available on port 8000.</span><button type="button" onClick={reload}>Retry</button></div>}
-          {loading && view !== 'validate' && <div className="loading-state" role="status"><LoaderCircle className="spin" size={26} /><p>Connecting to your migration workspace…</p></div>}
+          {loading && (view === 'discover' || view === 'map') && <div className="loading-state" role="status"><LoaderCircle className="spin" size={26} /><p>Connecting to your migration workspace…</p></div>}
           {!loading && !data && !error && <div className="loading-state">No schema data returned.</div>}
 
-          {data && !loading && view !== 'validate' && <>
+          {data && !loading && (view === 'discover' || view === 'map') && <>
             <div className="overview-stats">
               <div className="stat"><span>Source records</span><strong>{numberFormatter.format(recordCount('source'))}</strong><small>LegacyPark · MySQL</small></div>
               <div className="stat"><span>Destination records</span><strong>{numberFormatter.format(recordCount('target'))}</strong><small>ParkFlow · PostgreSQL</small></div>
@@ -301,10 +310,12 @@ function App() {
             </>}
           </>}
           {view === 'validate' && <ValidationWorkspace schema={data?.source ?? null} />}
+          {view === 'migrate' && <MigrateWorkspace goVerify={() => setView('verify')} />}
+          {view === 'verify' && <VerifyWorkspace />}
           <div hidden={view !== 'map' || mappingMode !== 'live' || !data || loading}>
             <LivePlanningWorkspace active={view === 'map' && mappingMode === 'live' && !!data && !loading} />
           </div>
-          <footer className="page-footer"><span>Demo data is synthetic. This workspace does not execute migrations.</span><span><ArrowDownRight size={13} /> Powered by the Migrato migration engine</span></footer>
+          <footer className="page-footer"><span>Demo data is synthetic. Database writes require explicit local backend enablement and one-time human confirmation.</span><span><ArrowDownRight size={13} /> Powered by the Migrato migration engine</span></footer>
         </div>
       </main>
     </div>
