@@ -5,6 +5,7 @@ import type { ProposedInput, StructuredSuggestion } from '../lib/recorded'
 import { changeOperation, columnInput, compileReview, fetchReview, fieldKey, needsCorrection, OPERATIONS, reviewBlocker } from '../lib/review'
 import type { CompiledReview, Correction, Operation, ReviewSnapshot, ReviewSource } from '../lib/review'
 import './ValidationWorkspace.css'
+import { PreflightWorkspace } from './PreflightWorkspace'
 
 const errorText = (cause: unknown) => cause instanceof Error ? cause.message : 'Review workspace unavailable.'
 const sourceNames: Record<ReviewSource,string> = {local_live_revised:'Saved live revision',recorded_revised:'Bundled recorded revision'}
@@ -104,7 +105,7 @@ function ResultCard({ result }: {result:CompiledReview}) {
       <div><strong>{result.changes.length}</strong><small>Human decisions</small></div>
       <div><strong>0</strong><small>Destination writes</small></div>
     </div>
-    <div className="vr-notice"><LockKeyhole size={18}/><div><strong>Dry run and execution still locked</strong><p>Compilation does not check every source row, prove semantic accuracy, approve migration, or authorize database writes.</p></div></div>
+    <div className="vr-notice"><LockKeyhole size={18}/><div><strong>Compilation is not a dry run</strong><p>Download and preserve the compiled review as the local archive before using Dry run. Compilation does not check every source row, approve migration, or authorize database writes.</p></div></div>
     <div className="vr-plan">
       <h4>Dependency-ordered candidate</h4>
       {result.candidate_plan.tables.map((t,i)=><div key={t.target_table} className="vr-plan-row"><span>{i+1}</span><div><strong>{t.target_table}</strong><small>from {t.source_table}</small></div><span>{t.fields.length} fields</span></div>)}
@@ -235,7 +236,7 @@ function ReviewSession({ source, schema, onBusyChange }: {source:ReviewSource; s
   </>
 }
 
-export function ValidationWorkspace({schema}: {schema:DatabaseSchema|null}) {
+function HumanReviewWorkspace({schema}: {schema:DatabaseSchema|null}) {
   const [source,setSource]=useState<ReviewSource>('local_live_revised')
   const [session,setSession]=useState(0)
   const [busy,setBusy]=useState(false)
@@ -256,6 +257,19 @@ export function ValidationWorkspace({schema}: {schema:DatabaseSchema|null}) {
       <p className="vr-muted">This session is temporary. Download the compiled review before leaving Validate or reloading the page.</p>
     </section>
     <ReviewSession key={source+':'+session} source={source} schema={schema} onBusyChange={setBusy}/>
-    <div className="mapping-scope-note"><ShieldCheck size={15}/> No plan approval, row-level dry run, migration execution, or new benchmark accuracy claim is made here.</div>
+    <div className="mapping-scope-note"><ShieldCheck size={15}/> Mapping review only. Use Dry run to validate the preserved archive; execution remains locked.</div>
+  </div>
+}
+
+export function ValidationWorkspace({schema}: {schema:DatabaseSchema|null}) {
+  const [mode,setMode]=useState<'review'|'preflight'>('review')
+  const [opened,setOpened]=useState(false)
+  return <div className="vr-workspace">
+    <div className="vr-mode-switch" role="group" aria-label="Validation workspace">
+      <button type="button" className="outline-button" aria-pressed={mode==='review'} onClick={()=>setMode('review')}><ShieldCheck size={16}/> Human mapping review</button>
+      <button type="button" className="outline-button" aria-pressed={mode==='preflight'} onClick={()=>{setOpened(true);setMode('preflight')}}><CheckCircle2 size={16}/> Dry run</button>
+    </div>
+    <div className="vr-panel" hidden={mode!=='review'}><HumanReviewWorkspace schema={schema}/></div>
+    {opened&&<div className="vr-panel" hidden={mode!=='preflight'}><PreflightWorkspace/></div>}
   </div>
 }
