@@ -1,49 +1,68 @@
 # Migrato
 
-Intelligent and Self-Correcting Data Migration Engine.
+AI-assisted database migration with deterministic execution and independent verification.
 
-## Mission
+**Status:** validated local engineering MVP (December 2026). The initial domain is a synthetic parking-management system migration from MySQL to PostgreSQL. No real institutional, employer, or customer data is used.
 
-Measurably improve complex software data migration
-through AI-assisted semantic understanding,
-transformation planning, and verification-guided
-error correction.
+## Why Migrato?
 
-## Core Architecture
+Vendor migrations require more than copying rows: schemas, identifiers, relationships, currency conversions, and business rules must be reconciled. Migrato separates planning authority from execution authority so AI can help interpret a schema without gaining permission to change a database.
 
-- AI Intelligence Engine
-- Deterministic Migration Engine
-- Independent Verification Engine
+## Engineering workflow
 
-## Initial Use Case
+1. **Discover** — inspect schemas and collect bounded, read-only planning evidence.
+2. **Map** — create structured AI-assisted proposals, review business rules and confirm human decisions.
+3. **Validate** — compile the reviewed plan and dry-run transformations, constraints, record and financial reconciliation.
+4. **Migrate** — require fresh preflight, exact isolated destination identity, backend enablement, an empty target, and separate one-time human approval before deterministic execution.
+5. **Verify** — re-read persisted records and independently compare against source-derived expectations; no further migration or AI request is needed.
 
-Actual data migration between two incompatible
-simulated parking management systems backed by
-MySQL and PostgreSQL.
+The application includes a React/TypeScript workspace, a FastAPI/Python engine, local MySQL and PostgreSQL fixtures, a deterministic transformation compiler, and independent verification.
 
-All demonstration data is synthetic.
+## Verified local engineering results
 
-## Core Principles
+| Metric | Recorded result |
+| --- | ---: |
+| Persisted synthetic destination records | 10,000 |
+| Independently matched records | 10,000 / 10,000 |
+| Independently matched fields | 63,000 / 63,000 |
+| Verification errors | 0 |
+| Financial discrepancy | 0 cents |
+| Writes or additional AI requests during verification | 0 |
+| Latest recorded Python test suite | 616 passed, 1 skipped |
+| Migration frontend regression suite | 69 passed |
 
-- AI must provide measurable value.
-- Correctness before automation.
-- AI reasons; deterministic software executes.
-- Real product, simulated business environment.
-- Evidence over claims.
-- MVP before enterprise engineering.
+The persisted verification evidence is documented in [API_VERIFICATION_V1.md](docs/evidence/API_VERIFICATION_V1.md). This verifies the observed synthetic destination snapshot, not historical write provenance, cross-database atomicity, or general production suitability.
 
-See PROJECT_CHARTER.md for foundational goals,
-engineering values, and success criteria.
+## Reproducible evaluation
 
-## Development Status
+The archived planning replay demonstrates why the human review gate matters: in one known synthetic scenario, the initial AI proposal was fully semantically correct on 18/30 mappings; the revised proposal after human business clarification reached 30/30. This was not a held-out or equal-information experiment and does not establish time or cost savings.
 
-Phase 0: Project initialization.
+- [Offline descriptive replay](docs/evidence/PLANNING_REPLAY_V1.md)
+- [Conventional transformation baseline](docs/evidence/CONVENTIONAL_PLANNING_V1.md)
+- [Synthetic scenario matrix](docs/evidence/SCENARIO_MATRIX_V1.md)
+- [Matched-evidence experiment runner](docs/evidence/EXPERIMENT_RUNNER_V1.md)
+- [Controlled AI adapter](docs/evidence/CONTROLLED_AI_ADAPTER_V1.md)
+- [Exploratory participant pilot](docs/evidence/PARTICIPANT_PILOT_V1.md) — prepared; results pending.
 
-## Planned Evaluation
+## Local development and offline checks
 
-- Manual migration planning
-- Traditional rule-based mapping
-- AI-assisted migration planning
-- Verification-guided AI migration planning
+Requires Python 3.12 or later, uv, Node.js, and npm. Docker and locally configured database services are needed for the live database integration workflows, but the archived planning replay is offline.
 
-Performance improvements have not yet been measured.
+```sh
+uv sync
+uv run python -m pytest tests -q
+uv run python -m benchmarks.compare_planning_v1
+cd frontend
+npm ci
+npm run lint
+npm run build
+node --test tests/*.test.mjs
+```
+
+Use the evidence documentation for isolated database workflows. Do not enable live provider requests or execution simply to access the project presentation. Never connect real databases to the synthetic demo.
+
+## Portfolio and scope
+
+[Public portfolio case study](https://sapankhadka.dev/work/migrato) is an engineering presentation, not a live database service. The source repository and evaluation reference plans remain private while the exploratory pilot is pending. No production migration, generalized accuracy, measured human productivity gain or end-to-end cost reduction is claimed.
+
+See [PROJECT_CHARTER.md](PROJECT_CHARTER.md) for the project's mission and engineering principles.
