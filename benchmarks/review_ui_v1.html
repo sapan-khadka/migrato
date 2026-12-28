@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Migrato | Offline trial review</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b121a;color:#e7edf2;--line:#30404c;--panel:#15212c;--accent:#83ecd8}
+*{box-sizing:border-box}body{margin:0}header{padding:20px 28px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;flex-wrap:wrap}header strong{font-size:22px;letter-spacing:-.04em;color:var(--accent)}header .meta{flex:1;color:#aebbc7}
+main{max-width:1500px;margin:auto;padding:24px}section,aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}h1,h2,h3{margin:0 0 11px;letter-spacing:-.03em}h1{font-size:25px}h2{font-size:19px}h3{font-size:16px}p{line-height:1.5;color:#bdc9d3}
+button,input,select,textarea{font:inherit;color:inherit}button{padding:9px 13px;border:1px solid #49606f;background:#20313e;border-radius:7px;cursor:pointer}button.primary{background:var(--accent);color:#092822;font-weight:700;border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.12)}input,select,textarea{width:100%;background:#0f1923;border:1px solid #415461;border-radius:6px;padding:8px}textarea{resize:vertical;min-height:70px}label{display:block;color:#bac9d3;font-size:13px;margin:10px 0 4px}label input[type=checkbox]{width:auto;margin-right:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.5;background:#0e1923;padding:12px;border-radius:7px;max-height:55vh;overflow:auto}details{border-top:1px solid var(--line);padding:9px 0}summary{cursor:pointer;font-weight:650} .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.layout{display:grid;grid-template-columns:minmax(210px,260px) minmax(350px,1fr) minmax(270px,400px);gap:14px;align-items:start}.sidebar,.evidence{max-height:calc(100vh - 180px);overflow:auto;position:sticky;top:12px}#field-list button{display:block;width:100%;text-align:left;margin-bottom:5px;font-size:12px;overflow-wrap:anywhere}#field-list button.current{border-color:var(--accent);color:var(--accent)}.table-name{font-size:11px;color:#9aaeba;margin:15px 0 6px;text-transform:uppercase}.good{color:var(--accent)}.warning{background:#352d25;border:1px solid #8e7146;padding:12px;border-radius:8px;color:#ffdaa3}.error{color:#ffb4a8;white-space:pre-wrap}.quiet{font-size:12px;color:#9eb1bc}#workspace[hidden],#gate[hidden],#finish[hidden],#anomalies[hidden]{display:none}.mapping{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.wide{grid-column:1/-1}.timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:650}#finish{margin-top:14px}#status{color:var(--accent);min-height:22px}#gate{max-width:640px;margin:48px auto}#questions section{margin-top:10px;padding:12px;background:#111c26}#questions textarea{min-height:45px}#review-controls{margin-top:14px}#progress{margin:0 0 12px}.control-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.stickybar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+@media(max-width:1050px){.layout{grid-template-columns:210px minmax(300px,1fr)}.evidence{position:static;grid-column:1/-1;max-height:none}}@media(max-width:700px){main{padding:12px}.layout{display:block}.sidebar,.evidence{position:static;max-height:280px;margin-bottom:12px}.mapping{display:block}}
+</style>
+</head>
+<body>
+<header><strong>migrato.</strong><div class="meta" id="meta">Offline human review</div><div id="clock" class="timer">00:00</div></header>
+<main>
+<section id="gate">
+<h1 id="gate-title">Start human review</h1>
+<p id="gate-copy">Use only the supplied planning evidence. The timer counts time while this workspace is visible and running. Pause for breaks; switching tabs pauses automatically. Do not inspect the reference plan or use outside assistance.</p>
+<label for="reviewer">Reviewer identifier (pseudonym)</label><input id="reviewer" maxlength="80" autocomplete="off" placeholder="reviewer-01">
+<p class="quiet">This page has no server, database connection, paid AI or evaluator. Closing or reloading before export loses unsaved work.</p>
+<button id="start" class="primary">Start review</button>
+<p class="error" id="gate-error" role="alert"></p>
+</section>
+<div id="workspace" hidden>
+<div class="stickybar"><div><h1 id="workspace-title">Review candidate mappings</h1><div id="progress" class="quiet"></div></div><button id="pause">Pause review</button></div>
+<div id="anomalies" class="warning" hidden><strong>Initial proposal coverage needs attention</strong><pre id="coverage"></pre><p>Missing and duplicate targets start unresolved; unexpected targets cannot enter the candidate. Inspect all original entries in the evidence panel.</p><label><input type="checkbox" id="ack-coverage">I inspected these coverage issues and accept resolving the expected field set.</label></div>
+<div class="layout">
+<aside class="sidebar"><h2>Destination fields</h2><div id="field-list"></div></aside>
+<section id="mapping-panel"><h2 id="field-heading"></h2><p class="quiet" id="field-description"></p><div id="original"></div>
+<div id="editor" class="mapping"></div>
+<div class="control-actions"><button id="save-confirm" class="primary">Save and confirm field</button><button id="save-pending">Save unresolved field</button><button id="discard">Discard unsaved edits</button></div>
+<p id="edit-error" class="error" role="alert"></p>
+<p id="status" role="status"></p>
+<hr style="border:0;border-top:1px solid #30404c;margin:20px 0">
+<h2>Questions and assumptions</h2><div id="questions"></div>
+</section>
+<aside class="evidence"><h2>Shared planning evidence</h2><div id="evidence"></div></aside>
+</div>
+<section id="review-controls"><h2>Finish this review</h2><p>Submit your chosen mappings, including any unresolved fields, or retain an aborted attempt. This does not approve a migration.</p><label><input type="checkbox" id="attest">I attest that I reviewed or attempted this session using the supplied evidence only.</label>
+<label for="abort">Abort reason (required only when aborting)</label><input id="abort" maxlength="500" placeholder="For example: time limit or unresolved requirement">
+<div class="control-actions"><button id="submit" class="primary">Submit review</button><button id="abort-button">Record abort</button></div><p class="error" id="finish-error" role="alert"></p></section>
+</div>
+<section id="finish" hidden><h1>Review recorded</h1><p id="receipt-summary"></p><button class="primary" id="download">Download review receipt</button><p class="quiet">Keep this receipt. Capture it from Terminal before evaluating. You can download the same receipt again without starting another review.</p></section>
+</main>
+<script type="application/json" id="packet"><!--PACKET--></script>
+<script><!--SCRIPT--></script>
+</body>
+</html>
