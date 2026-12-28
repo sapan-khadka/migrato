@@ -179,6 +179,8 @@ def execution_candidate():
 
 @router.get("/status")
 def execution_status():
+    from backend.migrato.api import execution_run
+
     with _lock:
         current = now()
         pending = _pending is not None and current < datetime.fromisoformat(
@@ -187,16 +189,20 @@ def execution_status():
         approved = _approval is not None and current < datetime.fromisoformat(
             _approval["expires_at_utc"]
         )
+        last = execution_run._last_commit
         return {
             "scenario": preflight.SCENARIO,
             "destination": destination_label(),
             "pending_preflight": pending,
             "active_approval": approved,
             "approval_storage": "server_process_memory",
-            "execution_available": False,
+            "execution_available": execution_run.execution_enabled() and approved,
             "migration_execution_authorized": False,
             "live_api_requests": 0,
-            "destination_writes": 0,
+            "destination_writes": 0 if last is None else last["inserted_records"],
+            "execution_completed": last is not None,
+            "committed_records": 0 if last is None else last["inserted_records"],
+            "postcommit_verification_pending": last is not None,
         }
 
 

@@ -124,7 +124,7 @@ def test_complete_preflight_and_human_approval(isolated):
     env.target.begin.assert_not_called()
     env.destination.assert_not_called()
     assert "private-sentinel" not in response.text
-    assert client.post(f"{BASE}/execute", json={}).status_code == 404
+    assert client.post(f"{BASE}/execute", json={}).status_code == 422
 
 
 @pytest.mark.parametrize("confirmation", [False, 1, "true"])
