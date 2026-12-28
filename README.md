@@ -1,57 +1,88 @@
 # Migrato
 
-AI-assisted database migration with deterministic execution and independent verification.
+**AI-assisted database migration with human-controlled execution and independent data verification.**
 
-**Status:** validated local engineering MVP (December 2026). The initial domain is a synthetic parking-management system migration from MySQL to PostgreSQL. No real institutional, employer, or customer data is used.
+Migrato helps engineers move data between incompatible relational database systems. It uses AI to propose semantic mappings and identify ambiguous transformations, then uses deterministic software to validate and execute a human-reviewed plan. The model never receives database write authority.
 
-## Why Migrato?
+[**Try the interactive demo**](https://sapankhadka.dev/demos/migrato/index.html) · [Engineering case study](https://sapankhadka.dev/work/migrato) · [System architecture](docs/ARCHITECTURE.md)
 
-Vendor migrations require more than copying rows: schemas, identifiers, relationships, currency conversions, and business rules must be reconciled. Migrato separates planning authority from execution authority so AI can help interpret a schema without gaining permission to change a database.
+**Validated local MVP · December 2026 · Python / FastAPI · React / TypeScript · MySQL → PostgreSQL**
 
-## Engineering workflow
+## Engineering results
 
-1. **Discover** — inspect schemas and collect bounded, read-only planning evidence.
-2. **Map** — create structured AI-assisted proposals, review business rules and confirm human decisions.
-3. **Validate** — compile the reviewed plan and dry-run transformations, constraints, record and financial reconciliation.
-4. **Migrate** — require fresh preflight, exact isolated destination identity, backend enablement, an empty target, and separate one-time human approval before deterministic execution.
-5. **Verify** — re-read persisted records and independently compare against source-derived expectations; no further migration or AI request is needed.
+| 10,000 | 63,000 | 0 |
+| :---: | :---: | :---: |
+| Persisted records independently matched | Field values independently matched | Verification errors |
+| 5 destination tables | 30 mapped destination fields | 0-cent financial discrepancy |
 
-The application includes a React/TypeScript workspace, a FastAPI/Python engine, local MySQL and PostgreSQL fixtures, a deterministic transformation compiler, and independent verification.
+Recorded on one controlled synthetic parking-management migration. The latest recorded full Python suite reported **616 passed, 1 skipped**; the migration frontend reported **69 passed**. These are historical test results, not a live status badge.
 
-## Verified local engineering results
+## The problem
 
-| Metric | Recorded result |
+Replacing a legacy application often means moving data into a system with a different schema, identifiers, data types and business semantics. Copying records is not enough: a migration must preserve relationships, interpret values consistently and reconcile financial data. Conventional ETL can reliably execute known rules, but deciding those rules for unfamiliar schemas can require substantial engineering effort.
+
+Migrato addresses the **planning problem** with structured AI proposals, while keeping correctness and write authority in deterministic, independently checked software.
+
+## How it works
+
+```mermaid
+flowchart LR
+    S["Legacy MySQL"] --> D["Discover schemas"]
+    D --> M["AI-assisted mapping"]
+    M --> H["Human review"]
+    H --> P["Compile and dry run"]
+    P --> G{"Execution gate"}
+    G -->|"Approved and empty target"| T["Transactional migration"]
+    T --> N["PostgreSQL"]
+    N --> V["Independent verification"]
+    S --> V
+    P -->|"Failed checks"| H
+```
+
+| Stage | What the software does |
+| --- | --- |
+| **Discover** | Inspects schemas, relationships and bounded aggregate profiles without modifying the source. |
+| **Map** | Offers conventional ranking and structured AI suggestions. A human resolves ambiguous business rules and reviews the exact mapping proposal. |
+| **Validate** | Compiles a typed, allowlisted plan; transforms data in memory and checks coverage, constraints, record reconciliation and financial totals. |
+| **Migrate** | Requires a fresh preflight, a verified isolated empty destination, backend enablement and separate short-lived, one-time approval. Writes occur in a PostgreSQL transaction. |
+| **Verify** | Re-reads the persisted destination and independently checks records, field values, relationships and balances against source-derived expectations. No additional AI request or migration is required. |
+
+## Why AI matters
+
+AI is used for interpreting unfamiliar schema semantics and proposing transformation decisions, not for generating arbitrary executable SQL. For example, a planner may recognize that a legacy identifier needs a stable UUID, that a monetary value requires exact unit conversion, or that a field depends on related payment records. Rules that cannot be established from the evidence require clarification.
+
+The deterministic engine supports seven named transformations: copy, exact dollars-to-cents conversion, two-component name splitting, license-plate normalization, stable UUID generation, enumeration mapping and outstanding balance calculation. This limited vocabulary makes proposals inspectable and prevents unrestricted model-generated code execution.
+
+A recorded planning replay illustrates the need for human review:
+
+| Planning result | Fully semantic correct mappings |
 | --- | ---: |
-| Persisted synthetic destination records | 10,000 |
-| Independently matched records | 10,000 / 10,000 |
-| Independently matched fields | 63,000 / 63,000 |
-| Verification errors | 0 |
-| Financial discrepancy | 0 cents |
-| Writes or additional AI requests during verification | 0 |
-| Latest recorded Python test suite | 616 passed, 1 skipped |
-| Migration frontend regression suite | 69 passed |
+| Initial archived AI proposal | 18/30 |
+| Revised proposal after human business clarification | 30/30 |
 
-The persisted verification evidence is documented in [API_VERIFICATION_V1.md](docs/evidence/API_VERIFICATION_V1.md). This verifies the observed synthetic destination snapshot, not historical write provenance, cross-database atomicity, or general production suitability.
+An additional [targeted correction experiment](docs/evidence/CE01_V2.md) demonstrated a one-mapping repair in a controlled fault-injection scenario, with no database writes. Neither experiment establishes general AI superiority, measured human time savings or end-to-end cost reduction. [Detailed planning replay](docs/evidence/PLANNING_REPLAY_V1.md).
 
-## Reproducible evaluation
+## Try Migrato
 
-The archived planning replay demonstrates why the human review gate matters: in one known synthetic scenario, the initial AI proposal was fully semantically correct on 18/30 mappings; the revised proposal after human business clarification reached 30/30. This was not a held-out or equal-information experiment and does not establish time or cost savings.
+### Public interactive demo — no setup
 
-- [Offline descriptive replay](docs/evidence/PLANNING_REPLAY_V1.md)
-- [Conventional transformation baseline](docs/evidence/CONVENTIONAL_PLANNING_V1.md)
-- [Synthetic scenario matrix](docs/evidence/SCENARIO_MATRIX_V1.md)
-- [Matched-evidence experiment runner](docs/evidence/EXPERIMENT_RUNNER_V1.md)
-- [Controlled AI adapter](docs/evidence/CONTROLLED_AI_ADAPTER_V1.md)
-- [Exploratory participant pilot](docs/evidence/PARTICIPANT_PILOT_V1.md) — prepared; results pending.
+[Open Migrato](https://sapankhadka.dev/demos/migrato/index.html) and choose a guided walkthrough or independent exploration.
 
-## Local development and offline checks
+The browser-local demo uses **fictional retail records** and a prewritten AI-style proposal. Follow the mapping, validation, approval and verification workflow, including a deliberately incorrect mapping you can diagnose and repair. It performs real local simulation checks, but does not connect to a database or call an AI provider.
 
-Requires Python 3.12 or later, uv, Node.js, and npm. Docker and locally configured database services are needed for the live database integration workflows, but the archived planning replay is offline.
+The actual engineering MVP is separate: it runs a Python/FastAPI backend against synthetic MySQL and PostgreSQL databases, compiles a richer mapping plan, gates physical inserts and independently verifies persisted rows.
+
+### Local development — offline verification first
+
+Requires Python 3.12+, uv, Node.js and npm. From the repository root:
 
 ```sh
 uv sync
-uv run python -m pytest tests -q
+uv run ruff check backend examples tests scripts benchmarks
+MIGRATO_RUN_INTEGRATION=0 uv run python -m pytest tests -q
 uv run python -m benchmarks.compare_planning_v1
+node --test benchmarks/tests/review_ui_v1.test.cjs
+
 cd frontend
 npm ci
 npm run lint
@@ -59,10 +90,45 @@ npm run build
 node --test tests/*.test.mjs
 ```
 
-Use the evidence documentation for isolated database workflows. Do not enable live provider requests or execution simply to access the project presentation. Never connect real databases to the synthetic demo.
+The planning replay uses checked-in synthetic fixtures and recorded proposals. Live integration tests are opt-in; the command above explicitly keeps them disabled for offline review. Do not enable paid requests or migration writes to inspect the project.
 
-## Portfolio and scope
+To start the actual local workspace **without enabling paid AI or execution**, see the [frontend development guide](frontend/README.md). The complete database-backed workflow requires locally configured synthetic database services, restricted roles, and the appropriate locally generated candidate evidence. [Recorded API migration results and environment](docs/evidence/API_MIGRATION_V1.md).
 
-[Public portfolio case study](https://sapankhadka.dev/work/migrato) is an engineering presentation, not a live database service. The source repository and evaluation reference plans remain private while the exploratory pilot is pending. No production migration, generalized accuracy, measured human productivity gain or end-to-end cost reduction is claimed.
+## Architecture and evidence
 
-See [PROJECT_CHARTER.md](PROJECT_CHARTER.md) for the project's mission and engineering principles.
+| Document | Purpose |
+| --- | --- |
+| [Architecture](docs/ARCHITECTURE.md) | Components, data flow, trust boundaries, approval lifecycle, verification, API map and extensibility |
+| [Project charter](PROJECT_CHARTER.md) | Mission, engineering principles and original product direction |
+| [Synthetic schema contract](examples/parking/SCHEMA_CONTRACT.md) | Legacy and destination data models, financial and identity rules |
+| [AI migration evidence](docs/evidence/AI_MIGRATION_V1.md) | Real synthetic database migration and rollback checks |
+| [Transactional API migration](docs/evidence/API_MIGRATION_V1.md) | Isolated destination, one-time approval, commit and duplicate-replay rejection |
+| [Persisted verification](docs/evidence/API_VERIFICATION_V1.md) | Fresh read-only verification after an API restart |
+| [Offline planning replay](docs/evidence/PLANNING_REPLAY_V1.md) | Archived planning comparison and limitations |
+| [Conventional planning baseline](docs/evidence/CONVENTIONAL_PLANNING_V1.md) | Non-AI transformation planning |
+| [Scenario matrix](docs/evidence/SCENARIO_MATRIX_V1.md) | Three frozen synthetic schema variants and reference self-checks |
+| [Matched-evidence runner](docs/evidence/EXPERIMENT_RUNNER_V1.md) · [Measured review](docs/evidence/MEASURED_REVIEW_V1.md) | Reproducible review and evaluation tools |
+| [Controlled AI adapter](docs/evidence/CONTROLLED_AI_ADAPTER_V1.md) · [Participant pilot](docs/evidence/PARTICIPANT_PILOT_V1.md) | Optional exploratory comparative evaluation; results pending |
+
+## Repository layout
+
+```text
+backend/migrato/       Python engine, FastAPI routes, AI planning and execution
+frontend/             React/TypeScript migration workspace
+examples/parking/     Fictional schemas, fixtures, business rules and independent oracle
+benchmarks/           Offline replay, scenario generation and optional evaluation
+tests/                Unit and opt-in database integration tests
+scripts/              Local database role setup
+docs/                 Architecture and engineering evidence
+compose.yaml          Loopback-bound MySQL and PostgreSQL development services
+```
+
+## Scope and limitations
+
+The migration-plan contract, schema discovery, deterministic transformation engine and reconciliation interfaces are designed to be reused. The current full live workflow, destination guard and independent oracle are deliberately specialized to the validated parking scenario. Supporting another domain requires its schema/business rules, appropriate transformations and a separate validated oracle; arbitrary production databases are not yet supported.
+
+This is an independent engineering MVP, not a hosted migration service. There is no production customer migration or enterprise-scale performance claim. Approvals are process-local; concurrent external writers are not fully excluded, and there is no cross-database atomicity. Read-only verification establishes the observed snapshots, not historical commit provenance.
+
+The source repository and evaluation references remain private while the optional participant pilot is pending. The [public case study](https://sapankhadka.dev/work/migrato) and [interactive demo](https://sapankhadka.dev/demos/migrato/index.html) are available without access to the repository.
+
+Built by [Sapan Khadka](https://sapankhadka.dev) · Independent software engineering project.
