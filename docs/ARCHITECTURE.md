@@ -146,15 +146,15 @@ sequenceDiagram
     A->>A: Check backend enablement, consume approval
     A->>S: Re-read and independently evaluate
     A->>T: Begin serializable transaction and lock
-    A->>T: Verify identity and emptiness; insert in dependency order
+    A->>T: Verify identity and emptiness, then insert in dependency order
     A->>T: Reconcile actual inserted rows
     A->>S: Re-read source before commit
     alt All checks pass and approval is fresh
         A->>T: Commit
-        A-->>UI: Commit receipt; independent verification pending
+        A-->>UI: Commit receipt, independent verification pending
     else Pre-commit failure
         A->>T: Roll back
-        A-->>UI: Controlled failure; no automatic retry
+        A-->>UI: Controlled failure, no automatic retry
     end
 ```
 
