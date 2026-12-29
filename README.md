@@ -110,6 +110,16 @@ To start the actual local workspace **without enabling paid AI or execution**, s
 | [Matched-evidence runner](docs/evidence/EXPERIMENT_RUNNER_V1.md) · [Measured review](docs/evidence/MEASURED_REVIEW_V1.md) | Reproducible review and evaluation tools |
 | [Controlled AI adapter](docs/evidence/CONTROLLED_AI_ADAPTER_V1.md) · [Participant pilot](docs/evidence/PARTICIPANT_PILOT_V1.md) | Optional exploratory comparative evaluation; results pending |
 
+## Technical stack
+
+| Layer | Technologies and responsibilities |
+| --- | --- |
+| Backend | Python 3.12+, FastAPI, Uvicorn, Pydantic, SQLAlchemy |
+| Databases | MySQL 8.4 (PyMySQL), PostgreSQL 17 (Psycopg), relational schema introspection, serializable transactions and read-only repeatable-read verification |
+| AI planning | OpenAI SDK, structured proposals, bounded planning evidence and diagnostic repair; human approval required |
+| Frontend | React, TypeScript, Vite |
+| Local infrastructure and quality | Docker Compose, uv, pytest, Hypothesis, Node.js test runner, Ruff, Oxlint |
+
 ## Repository layout
 
 ```text
