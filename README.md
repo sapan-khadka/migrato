@@ -94,6 +94,23 @@ The planning replay uses checked-in synthetic fixtures and recorded proposals. L
 
 To start the actual local workspace **without enabling paid AI or execution**, see the [frontend development guide](frontend/README.md). The complete database-backed workflow requires locally configured synthetic database services, restricted roles, and the appropriate locally generated candidate evidence. [Recorded API migration results and environment](docs/evidence/API_MIGRATION_V1.md).
 
+### Export a verification audit
+
+With the local API and synthetic databases running, send the same JSON body used for `POST /api/planning/execution/verify` to `POST /api/planning/execution/verify/export`. Set `API_URL` to the backend base URL. In `verify-request.json`, include `scenario` set to `"parking_clean_v1"`, `confirmed` set to `true`, and the archived candidate’s `artifact_sha256`, `review_sha256` and `plan_sha256`. Use the `destination_sha256` from `GET /api/planning/execution/destination` for the intended destination.
+
+```sh
+curl -fsS --json @verify-request.json "$API_URL/api/planning/execution/verify/export?format=json" -o audit.json
+curl -fsS --json @verify-request.json "$API_URL/api/planning/execution/verify/export?format=md" -o audit.md
+```
+
+JSON (`application/json`) is the default. Markdown (`text/markdown`) presents the results for human review. Invalid or repeated `format` values return HTTP 422 before verification. **HTTP 200 can include a failed verification.** Check `verification_passed` in JSON or “Verification passed” in Markdown.
+
+Both summaries include record and field matches, discrepancy counts, financial totals and differences in cents, and evidence digests. They omit connection details and raw diagnostics. Each request runs a fresh read-only verification without writing to the destination, changing approvals or calling an AI provider. The result covers the observed synthetic snapshots only. It cannot prove a historical commit, authorize migration or guarantee later database state.
+
+`verification_sha256` identifies the full canonical verification report before filtering and formatting. Hashing the exported file will not reproduce it. The report includes timestamps, so the two requests above can yield different digests even when the rows are unchanged.
+
+The [export unit tests](tests/unit/test_verification_export.py) mock the verifier to check formatting, filtering and request handling. They do not connect to databases. See the [recorded live verification](docs/evidence/API_VERIFICATION_V1.md) for evidence of persisted data checks.
+
 ## Architecture and evidence
 
 | Document | Purpose |
