@@ -1,7 +1,11 @@
 [project]
 name = "migrato"
 version = "0.1.0"
+description = "AI-assisted database migration with human-controlled execution and independent data verification."
+readme = "README.md"
+license = "MIT"
 requires-python = ">=3.12"
+authors = [{ name = "Sapan Khadka" }]
 dependencies = [
     "faker>=40.83.0",
     "fastapi>=0.169.0",
