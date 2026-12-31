@@ -15,7 +15,7 @@ Migrato helps engineers move data between incompatible relational database syste
 | Persisted records independently matched | Field values independently matched | Verification errors |
 | 5 destination tables | 30 mapped destination fields | 0-cent financial discrepancy |
 
-Recorded on one controlled synthetic parking-management migration. The latest recorded full Python suite reported **616 passed, 1 skipped**; the migration frontend reported **69 passed**. These are historical test results, not a live status badge.
+Recorded on one controlled synthetic parking-management migration. Current offline verification on Python 3.12: **625 passed, 1 skipped** (`test_ai_migration.py`, requires live Docker DB opt-in), **6 subtests passed**; migration frontend: **69 passed**; benchmark UI: **8 passed**. (Historical AEO pilot reference recorded **616 passed, 1 skipped** prior to audit export additions.)
 
 ## The problem
 
@@ -87,7 +87,7 @@ cd frontend
 npm ci
 npm run lint
 npm run build
-node --test tests/*.test.mjs
+npm test
 ```
 
 The planning replay uses checked-in synthetic fixtures and recorded proposals. Live integration tests are opt-in; the command above explicitly keeps them disabled for offline review. Do not enable paid requests or migration writes to inspect the project.
@@ -156,6 +156,6 @@ The migration-plan contract, schema discovery, deterministic transformation engi
 
 This is an independent engineering MVP, not a hosted migration service. There is no production customer migration or enterprise-scale performance claim. Approvals are process-local; concurrent external writers are not fully excluded, and there is no cross-database atomicity. Read-only verification establishes the observed snapshots, not historical commit provenance.
 
-The source repository and evaluation references remain private while the optional participant pilot is pending. The [public case study](https://sapankhadka.dev/work/migrato) and [interactive demo](https://sapankhadka.dev/demos/migrato/index.html) are available without access to the repository.
+The [public case study](https://sapankhadka.dev/work/migrato), [interactive demo](https://sapankhadka.dev/demos/migrato/index.html), and [GitHub repository](https://github.com/sapan-khadka/migrato) are available publicly. Exploratory participant study protocols (`docs/evidence/PARTICIPANT_PILOT_V1.md`) remain pending and private participant data is excluded.
 
 Built by [Sapan Khadka](https://sapankhadka.dev) · Independent software engineering project.
